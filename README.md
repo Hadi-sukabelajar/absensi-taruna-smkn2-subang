@@ -31,7 +31,7 @@ Butuh Node.js 24. Dari folder ini:
 
 ```bash
 npm install
-npm test           # 29 tes logika + endpoint + adapter Neon/B2 (fake)
+npm test           # 38 tes logika + endpoint + adapter Neon/B2 (fake)
 npm run typecheck  # pemeriksaan tipe TypeScript
 npm run demo:api       # API demo in-memory di http://localhost:8787
 npm run demo:dashboard # dashboard di http://localhost:5173
@@ -52,6 +52,55 @@ Menghubungkan Android ke API demo: emulator memakai bawaan
 `http://10.0.2.2:8787`; HP asli memakai `http://IP-komputer:8787` lewat
 layar Pengaturan Server di aplikasi (satu Wi-Fi, build debug). Detail di
 [apps/android/README.md](apps/android/README.md).
+
+## CI/CD & rilis otomatis (GitHub Actions)
+
+Repo ini terhubung ke
+https://github.com/Hadi-sukabelajar/absensi-taruna-smkn2-subang dan menjalankan
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) pada setiap `git push`
+ke `main`:
+
+1. **Typecheck + test** — `npm ci`, `npm run typecheck`, `npm test` (38 tes).
+2. **Build APK release** — `./gradlew assembleRelease`. Hasilnya bisa diunduh
+   dari halaman **Actions → run terbaru → Artifacts**.
+
+Arti kegagalan di Actions: kode belum layak digabung. Baca log job yang merah
+sebelum push ulang.
+
+### Menerbitkan rilis (APK muncul di halaman Releases)
+
+1. Naikkan `versionCode` **dan** `versionName` di
+   `apps/android/app/build.gradle.kts`.
+2. Commit, beri tag, lalu dorong:
+
+```bash
+git commit -am "Rilis 0.3.1"
+git tag -a v0.3.1 -m "Rilis 0.3.1"
+git push && git push --tags
+```
+
+Workflow otomatis membuat GitHub Release berjudul `v0.3.1` dan mengunggah
+`app-release.apk`. Unduh dari halaman **Releases**.
+
+### Rahasia diatur di GitHub → Settings → Secrets and variables → Actions
+
+| Secret | Cara mengisi |
+| --- | --- |
+| `RELEASE_KEYSTORE_B64` | `base64 -w0 apps/android/app/release.keystore` |
+| `RELEASE_STORE_PASSWORD` | isi `storePassword` pada `release-credentials.txt` |
+| `RELEASE_KEY_ALIAS` | `release` |
+| `RELEASE_KEY_PASSWORD` | isi `keyPassword` pada `release-credentials.txt` |
+
+`release.keystore` dan `release-credentials.txt` **tidak pernah masuk repo**
+(keduanya sudah di `.gitignore`); di CI keduanya ditulis ulang dari secret lalu
+langsung dipakai untuk build. Jangan sampai hilang — tanpa keduanya, aplikasi
+yang sudah terpasang di HP tidak bisa di-update lagi (signature tidak cocok).
+
+### Yang tidak boleh masuk repo
+
+`.env`, `local.properties`, `*.hprof` (bisa ratusan MB), `node_modules/`,
+`.wrangler/`, `build/`, `.idea/`. Semuanya sudah dijaga `.gitignore` — jangan
+dihapus dari daftar itu.
 
 ## Yang sudah berfungsi
 
