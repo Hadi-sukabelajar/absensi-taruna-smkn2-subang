@@ -51,10 +51,19 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
-
+      # Runner GitHub sudah membawa Android SDK di $ANDROID_HOME, tinggal
+      # dipastikan paket yang dibutuhkan build ini sudah terpasang.
+      # (android-actions/setup-android tidak dipakai: paket default-nya
+      # "tools" sudah dihapus Google dari repository SDK.)
       - name: Pasang SDK Android yang dibutuhkan
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$ANDROID_HOME"/cmdline-tools -name sdkmanager -type f | tail -1)"
+          fi
+          echo "sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0"
 
       - uses: gradle/actions/setup-gradle@v4
 
