@@ -64,6 +64,11 @@ ke `main`:
 2. **Build APK release** — `./gradlew assembleRelease`. Hasilnya bisa diunduh
    dari halaman **Actions → run terbaru → Artifacts**.
 
+Perubahan pada kode API (`apps/api/`, `packages/`, `package.json`,
+`tsconfig.json`) juga memicu [`.github/workflows/deploy-api.yml`](.github/workflows/deploy-api.yml):
+setelah test lolos, Worker otomatis di-deploy ke Cloudflare. Perubahan
+dokumentasi saja (README) tidak menyentuh produksi.
+
 Arti kegagalan di Actions: kode belum layak digabung. Baca log job yang merah
 sebelum push ulang.
 
@@ -90,6 +95,8 @@ Workflow otomatis membuat GitHub Release berjudul `v0.3.1` dan mengunggah
 | `RELEASE_STORE_PASSWORD` | isi `storePassword` pada `release-credentials.txt` |
 | `RELEASE_KEY_ALIAS` | `release` |
 | `RELEASE_KEY_PASSWORD` | isi `keyPassword` pada `release-credentials.txt` |
+| `CLOUDFLARE_API_TOKEN` | token dari https://dash.cloudflare.com/profile/api-tokens (template `Edit Cloudflare Workers`) |
+| `CLOUDFLARE_ACCOUNT_ID` | ID account Cloudflare (halaman Workers → right sidebar, atau `npx wrangler whoami`) |
 
 `release.keystore` dan `release-credentials.txt` **tidak pernah masuk repo**
 (keduanya sudah di `.gitignore`); di CI keduanya ditulis ulang dari secret lalu
