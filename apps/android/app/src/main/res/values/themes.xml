@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Referensi Flutter: shell terang di atas background #F4F7FB,
+         top bar tembus pandang sewarna background, bottom nav putih.
+         Splash gelap (brand950) mengatur status bar-nya sendiri
+         dari Compose lalu mengembalikannya ke tema terang ini. -->
+    <style name="Theme.AbsensiTaruna" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#F4F7FB</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">#F4F7FB</item>
+    </style>
+</resources>

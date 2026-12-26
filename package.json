@@ -1,0 +1,23 @@
+{
+  "description": "Aplikasi absensi taruna SMKN 2 Subang (GPS + selfie, Neon + B2 siap pasang)",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^5.7.0"
+  },
+  "name": "absensi-taruna-smkn2-subang",
+  "private": true,
+  "scripts": {
+    "demo:api": "node apps/api/src/local.ts",
+    "demo:dashboard": "python3 -m http.server 5173 --directory apps/dashboard",
+    "test": "node --test apps/api/test/*.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "db:migrate": "node --env-file-if-exists=.env apps/api/scripts/migrate.ts",
+    "db:create-admin": "node --env-file-if-exists=.env apps/api/scripts/create-admin.ts",
+    "db:import-taruna": "node --env-file-if-exists=.env apps/api/scripts/import-taruna.ts"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2"
+  }
+}

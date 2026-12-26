@@ -1,0 +1,95 @@
+# CI/CD: setiap push membangun ulang aplikasi, dan setiap tag v* otomatis
+# dirilis ke GitHub Releases beserta APK-nya.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+# Tag v* butuh izin menulis rilis; push biasa cukup membaca.
+permissions:
+  contents: write
+
+# Satu build per ref; push terbaru membatalkan build lama yang belum selesai.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Typecheck + test API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instal dependensi
+        run: npm ci
+
+      - name: Typecheck TypeScript
+        run: npm run typecheck
+
+      - name: Jalankan test
+        run: npm test
+
+  apk:
+    name: Build APK release
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Pasang SDK Android yang dibutuhkan
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Keystore tidak pernah disimpan di repo: isinya diambil dari GitHub
+      # Secrets, lalu ditulis ke file yang sudah masuk .gitignore.
+      - name: Siapkan keystore release
+        env:
+          KS_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KS_B64" ]; then
+            echo "::error::Secret RELEASE_KEYSTORE_B64 belum diisi. Lihat README bagian CI/CD."
+            exit 1
+          fi
+          printf '%s' "$KS_B64" | base64 -d > apps/android/app/release.keystore
+          printf 'storePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" \
+            > apps/android/app/release-credentials.txt
+
+      - name: Build APK
+        working-directory: apps/android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-release-${{ github.sha }}
+          path: apps/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      # Hanya jalan saat ada tag v*, misal: git tag v0.3.1 && git push --tags
+      - name: Terbitkan ke GitHub Releases
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: apps/android/app/build/outputs/apk/release/app-release.apk
+          generate_release_notes: true

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard Absensi Taruna — SMKN 2 Subang</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Absensi Taruna</h1>
+      <p>SMKN 2 Subang · Dashboard Guru/Admin</p>
+    </div>
+    <span class="badge" id="modeBadge">BELUM LOGIN</span>
+  </header>
+
+  <main>
+    <section class="panel" id="loginPanel">
+      <h2>Login Guru/Admin</h2>
+      <p class="hint">
+        Masuk dengan NIT/NIP dan password akun guru/admin. Alamat API
+        disimpan di browser ini; token sesi hanya disimpan selama tab
+        terbuka (sessionStorage) dan hilang saat tab ditutup.
+      </p>
+      <form id="loginForm" class="settings">
+        <label>Alamat API
+          <input type="url" id="apiBase" placeholder="https://absensi-taruna-api.…workers.dev" required />
+        </label>
+        <label>NIT/NIP <input type="text" id="loginNit" autocomplete="username" required /></label>
+        <label>Password
+          <input type="password" id="loginPassword" autocomplete="current-password" required />
+        </label>
+        <button type="submit">Login</button>
+        <button type="button" id="demoButton" class="secondary">Lihat data demo</button>
+        <span id="loginMessage" role="status"></span>
+      </form>
+    </section>
+
+    <section class="panel" id="sessionPanel" hidden>
+      <div class="panel-head">
+        <p class="hint" id="sessionInfo"></p>
+        <button type="button" id="logoutButton" class="secondary">Logout</button>
+      </div>
+      <h2>Ganti Password</h2>
+      <p class="hint" id="passwordHint">
+        Password baru minimal 8 karakter.
+      </p>
+      <form id="passwordForm" class="settings">
+        <label>Password saat ini
+          <input type="password" id="currentPassword" autocomplete="current-password" required />
+        </label>
+        <label>Password baru
+          <input type="password" id="newPassword" autocomplete="new-password" minlength="8" required />
+        </label>
+        <label>Ulangi password baru
+          <input type="password" id="confirmPassword" autocomplete="new-password" minlength="8" required />
+        </label>
+        <button type="submit">Ganti password</button>
+        <span id="passwordMessage" role="status"></span>
+      </form>
+    </section>
+
+    <section class="cards" aria-label="Ringkasan">
+      <article><h2 id="statTotal">–</h2><p>Catatan tampil</p></article>
+      <article><h2 id="statOnTime">–</h2><p>Tepat waktu</p></article>
+      <article><h2 id="statLate">–</h2><p>Terlambat</p></article>
+      <article><h2 id="statSuspicious">–</h2><p>Perlu verifikasi</p></article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Catatan Absensi</h2>
+        <div class="filters">
+          <label>Tanggal <input type="date" id="filterDate" /></label>
+          <label>Kelas
+            <select id="filterClass">
+              <option value="">Semua kelas</option>
+            </select>
+          </label>
+          <button id="refreshButton" type="button">Muat ulang</button>
+          <button id="exportButton" type="button" class="secondary">Export CSV</button>
+        </div>
+      </div>
+      <p class="hint" id="sourceHint"></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th><th>NIT</th><th>Nama Taruna</th><th>Kelas</th>
+              <th>Jenis</th><th>Status</th><th>Jarak</th><th>Tanda</th><th>Foto</th>
+            </tr>
+          </thead>
+          <tbody id="attendanceBody"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="emptyState" hidden>Tidak ada catatan untuk filter ini.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Pengaturan Absensi</h2>
+      <p class="hint">
+        Nilai awal sesuai keputusan: masuk dibuka 06.10, batas tepat waktu 07.30,
+        pulang dibuka 15.30, radius 150 m. Setelah login sebagai admin,
+        perubahan disimpan ke server (termasuk koordinat titik sekolah).
+      </p>
+      <form id="settingsForm" class="settings">
+        <label>Masuk dibuka <input type="time" name="checkInOpensAt" value="06:10" required /></label>
+        <label>Batas tepat waktu <input type="time" name="onTimeUntil" value="07:30" required /></label>
+        <label>Pulang dibuka <input type="time" name="checkOutOpensAt" value="15:30" required /></label>
+        <label>Radius (meter) <input type="number" name="radiusMeters" value="150" min="25" max="2000" required /></label>
+        <label>Latitude sekolah <input type="number" name="schoolLatitude" step="any" min="-90" max="90" placeholder="belum diisi" /></label>
+        <label>Longitude sekolah <input type="number" name="schoolLongitude" step="any" min="-180" max="180" placeholder="belum diisi" /></label>
+        <button type="submit">Simpan</button>
+        <span id="settingsMessage" role="status"></span>
+      </form>
+    </section>
+  </main>
+
+  <dialog id="photoDialog">
+    <div class="photo-head">
+      <strong id="photoTitle">Foto selfie</strong>
+      <button type="button" id="photoClose" class="secondary">Tutup</button>
+    </div>
+    <img id="photoImage" alt="Foto selfie absensi taruna" />
+    <p class="hint" id="photoMessage"></p>
+  </dialog>
+
+  <footer>
+    Dashboard guru/admin untuk Cloudflare Pages. Foto selfie disimpan di
+    bucket B2 privat dan hanya dimuat lewat API terautentikasi; guru hanya
+    melihat kelas tanggung jawabnya.
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

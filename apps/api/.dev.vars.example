@@ -1,0 +1,17 @@
+# Contoh untuk `wrangler dev` lokal di folder apps/api.
+# Salin menjadi .dev.vars (sudah di-gitignore) bila ingin menguji mode
+# produksi lokal melawan Neon/B2 asli. Tanpa file ini, wrangler dev
+# memakai APP_ENV=production dari wrangler.toml dan akan gagal keras
+# karena secret belum ada — itu disengaja.
+#
+# Untuk demo lokal tanpa akun apa pun, lebih mudah:
+#   npm run demo:api        (dari root repo)
+
+APP_ENV=development
+# DATABASE_URL=postgresql://...   # hanya bila sengaja uji Neon asli
+# AUTH_SECRET=acak-minimal-32-karakter
+# B2_BUCKET=absensi-taruna-selfie
+# B2_ENDPOINT=s3.us-west-004.backblazeb2.com
+# B2_KEY_ID=keyID-application-key-b2
+# B2_APPLICATION_KEY=application-key-b2-rahasia
+# DASHBOARD_ORIGIN=http://localhost:5173

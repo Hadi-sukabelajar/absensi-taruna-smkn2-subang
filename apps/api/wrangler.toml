@@ -1,0 +1,41 @@
+# Konfigurasi Cloudflare Workers API absensi taruna.
+# BELUM deploy. Panduan lengkap ada di README.md root repo.
+#
+# Selfie disimpan di Backblaze B2 (bucket privat), BUKAN Cloudflare R2:
+# R2 mewajibkan metode pembayaran untuk aktivasi, B2 gratis 10 GB tanpa
+# kartu. Karena itu TIDAK ada binding [[r2_buckets]] di sini; deploy
+# tidak akan memicu aktivasi R2/kartu. Workers + Pages tetap Cloudflare.
+#
+# Secret TIDAK ditulis di file ini. Pasang lewat:
+#   npx wrangler secret put DATABASE_URL       (connection string Neon)
+#   npx wrangler secret put AUTH_SECRET        (acak, minimal 32 karakter)
+#   npx wrangler secret put B2_KEY_ID          (keyID Application Key B2)
+#   npx wrangler secret put B2_APPLICATION_KEY (applicationKey B2)
+# Tanpa secret itu, APP_ENV=production membuat API gagal keras
+# (500 CONFIG_ERROR) dan sengaja tidak jatuh ke mode demo.
+
+name = "absensi-taruna-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Cron harian (UTC):
+# - 10.00 UTC = 17.00 WIB: tandai alfa hari ini setelah jam pulang 15.30.
+# - 19.00 UTC = 02.00 WIB: retensi selfie + susulan alfa kemarin.
+[triggers]
+crons = ["0 10 * * *", "0 19 * * *"]
+
+[vars]
+APP_ENV = "production"
+# Ganti dengan origin dashboard Pages milik King setelah deploy dashboard,
+# mis. "https://absensi-taruna-dashboard.pages.dev". Pisah koma bila lebih
+# dari satu. CORS hanya mengizinkan origin ini (bukan wildcard).
+DASHBOARD_ORIGIN = "https://absensi-taruna-dashboard.pages.dev"
+# Bucket B2 PRIVAT untuk selfie (buat di Backblaze, jangan publik).
+B2_BUCKET = "absensi-taruna-selfie"
+# Endpoint S3 B2 dari halaman bucket, mis. "s3.us-west-004.backblazeb2.com".
+# Region tanda tangan diambil dari endpoint ini; sesuaikan dengan bucket King.
+B2_ENDPOINT = "s3.us-west-004.backblazeb2.com"
+# Masa simpan selfie (hari). Bawaan 45 menyesuaikan kuota gratis B2 10 GB
+# (perkiraan hitungan ada di README). Ubah di sini atau lewat pengaturan
+# dashboard; env ini menimpa pengaturan sekolah bila terisi.
+SELFIE_RETENTION_DAYS = "45"
