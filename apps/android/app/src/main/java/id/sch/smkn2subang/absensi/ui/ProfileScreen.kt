@@ -670,7 +670,7 @@ fun MoreScreen(
                 MenuItemCard(
                     icon = "👥",
                     title = "Kelola Akun",
-                    subtitle = "Akun guru dan admin.",
+                    subtitle = "Akun wali kelas dan admin.",
                     onClick = onOpenAccounts,
                 )
                 MenuItemCard(

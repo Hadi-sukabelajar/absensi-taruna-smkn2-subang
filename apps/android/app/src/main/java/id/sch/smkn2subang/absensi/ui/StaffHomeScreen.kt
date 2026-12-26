@@ -157,7 +157,7 @@ fun StaffHomeScreen(
             )
             Spacer(Modifier.height(5.dp))
             Text(
-                if (session.user.isAdmin) "Dashboard Admin" else "Dashboard Guru",
+                if (session.user.isAdmin) "Dashboard Admin" else "Dashboard Wali Kelas",
                 fontSize = 25.sp,
                 lineHeight = 29.sp,
                 fontWeight = FontWeight.ExtraBold,
@@ -194,7 +194,7 @@ fun StaffHomeScreen(
             RefCard {
                 RefEmpty(
                     icon = Icons.Rounded.CloudOff,
-                    title = "Gagal memuat dashboard guru",
+                    title = "Gagal memuat dashboard wali kelas",
                     description = errorMessage ?: "Data tidak tersedia.",
                 )
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {

@@ -196,7 +196,7 @@ class ApiClient(private val baseUrl: String) {
             .put("kind", kind)
             .put("reason", reason)
         val json = requestJson("POST", "/leave-requests", token = token, body = body)
-        return json.str("message").ifBlank { "Pengajuan terkirim, menunggu persetujuan guru." }
+        return json.str("message").ifBlank { "Pengajuan terkirim, menunggu persetujuan wali kelas." }
     }
 
     suspend fun adminLeaveRequests(token: String, status: String?): List<LeaveRequest> {

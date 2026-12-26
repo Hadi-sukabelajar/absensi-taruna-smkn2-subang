@@ -773,7 +773,7 @@ fun LeaveStatusPill(status: String) {
 }
 
 fun roleLabel(role: String): String = when (role) {
-    "guru" -> "Guru"
+    "guru" -> "Wali Kelas"
     "admin" -> "Admin"
     else -> "Taruna"
 }

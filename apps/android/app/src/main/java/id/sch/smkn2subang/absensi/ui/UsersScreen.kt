@@ -183,7 +183,7 @@ fun UsersScreen(
             user.name.contains(search, ignoreCase = true) ||
             user.nit.contains(search, ignoreCase = true)
         val matchesRole = mode == UsersMode.Taruna || when (roleFilter) {
-            "Guru" -> user.role == "guru"
+            "Wali Kelas" -> user.role == "guru"
             "Admin" -> user.role == "admin"
             else -> true
         }
@@ -288,7 +288,7 @@ fun UsersScreen(
             if (mode == UsersMode.Akun) {
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Semua", "Guru", "Admin").forEach { label ->
+                    listOf("Semua", "Wali Kelas", "Admin").forEach { label ->
                         val selected = roleFilter == label
                         Box(
                             modifier = Modifier
@@ -864,8 +864,8 @@ private fun UserFormSheet(
         mutableStateOf(
             when (existing?.role) {
                 "admin" -> "Admin"
-                "guru" -> "Guru"
-                else -> if (mode == UsersMode.Akun) "Guru" else "Taruna"
+                "guru" -> "Wali Kelas"
+                else -> if (mode == UsersMode.Akun) "Wali Kelas" else "Taruna"
             },
         )
     }
@@ -882,7 +882,7 @@ private fun UserFormSheet(
     var isActive by remember { mutableStateOf(existing?.isActive ?: true) }
     var localError by remember { mutableStateOf<String?>(null) }
 
-    val showClass = mode == UsersMode.Taruna || roleLabel == "Guru"
+    val showClass = mode == UsersMode.Taruna || roleLabel == "Wali Kelas"
     val classOptions = (classes + listOf(className))
         .filter { it.isNotBlank() }
         .distinct()
@@ -947,7 +947,7 @@ private fun UserFormSheet(
                     SimpleDropdown(
                         label = "Role",
                         value = roleLabel,
-                        options = listOf("Guru", "Admin"),
+                        options = listOf("Wali Kelas", "Admin"),
                         onSelect = { roleLabel = it },
                         modifier = Modifier.fillMaxWidth(),
                         enabled = !saving,
@@ -1034,7 +1034,7 @@ private fun UserFormSheet(
                     )
                 }
                 if (mode == UsersMode.Akun) {
-                    FieldHint("Opsional. Isi jika guru menjadi wali kelas.")
+                    FieldHint("Wajib: satu akun wali kelas menempel pada satu kelas.")
                 }
             }
 
@@ -1209,7 +1209,7 @@ private fun UserFormSheet(
                                 name = name.trim(),
                                 role = when (roleLabel) {
                                     "Admin" -> "admin"
-                                    "Guru" -> "guru"
+                                    "Wali Kelas" -> "guru"
                                     else -> "taruna"
                                 },
                                 className = effectiveClass.takeIf { it.isNotBlank() },

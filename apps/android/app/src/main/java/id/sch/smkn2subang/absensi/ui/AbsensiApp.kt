@@ -485,7 +485,7 @@ private fun MainShell(
     val tabs = if (isStaff) {
         listOf(
             TabItem(
-                "beranda", "Dashboard Guru", "Home",
+                "beranda", "Dashboard Wali Kelas", "Home",
                 Icons.Outlined.Dashboard, Icons.Filled.Dashboard,
             ),
             TabItem(

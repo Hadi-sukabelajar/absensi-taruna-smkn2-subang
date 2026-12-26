@@ -216,10 +216,10 @@ async function refresh() {
     try {
       const data = await apiJson(`/admin/attendance?date=${els.date.value}`);
       records = data.records;
-      els.badge.textContent = currentUser?.role === "admin" ? "ADMIN" : "GURU";
+      els.badge.textContent = currentUser?.role === "admin" ? "ADMIN" : "WALI KELAS";
       els.hint.textContent =
         `Data dari API untuk tanggal ${els.date.value}.` +
-        (currentUser?.role === "guru" ? " Guru hanya melihat kelasnya." : "");
+        (currentUser?.role === "guru" ? " Wali kelas hanya melihat kelasnya." : "");
     } catch (err) {
       records = [];
       els.hint.textContent = `Gagal membaca API: ${err.message}`;

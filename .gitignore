@@ -17,6 +17,12 @@ password-awal*.csv
 *.local
 build/
 
+# Data mentah siswa (nama, NIT, kelas) — repo ini PUBLIK, jangan pernah masuk.
+# Berkas impor & password awal cukup ada di mesin lokal.
+*.xlsx
+*.csv
+!apps/api/scripts/contoh-taruna.csv
+
 # Debug/IDE Android — file ini gede & rahasia, jangan pernah masuk repo.
 # (hprof bisa ratusan MB dan membuat repo rusak permanen)
 *.hprof

@@ -25,6 +25,20 @@ packages/
 BLUEPRINT.md   Keputusan produk dan rencana
 ```
 
+## Peran akun
+
+Ada tiga peran. Role di database ditulis huruf kecil (`admin`, `guru`,
+`taruna`), di aplikasi ditampilkan sebagai berikut:
+
+| Peran | Nilai di database | Jangkauan |
+| --- | --- | --- |
+| **Admin** | `admin` | Semuanya: kelola akun & kelas, rekap, pengaturan, koreksi massal |
+| **Wali Kelas** | `guru` | **Satu kelas** yang dipegangnya saja: absensi, koreksi status, persetujuan izin, daftar taruna kelasnya |
+| **Taruna** | `taruna` | Data dirinya sendiri: absen masuk/pulang, riwayat, pengajuan izin |
+
+Wali kelas **wajib** menempel pada satu kelas — ditolak (`400 VALIDATION`)
+kalau akun `guru` dibuat atau diedit tanpa `className`.
+
 ## Menjalankan & menguji lokal (demo, tanpa akun)
 
 Butuh Node.js 24. Dari folder ini:
@@ -213,8 +227,8 @@ kartu untuk skala ini.
    ```
    Password awal acak ditulis sekali ke `password-awal-taruna.csv`
    (di-gitignore). Bagikan langsung ke taruna, lalu **hapus berkas itu**.
-   Akun guru dibuat admin lewat `POST /admin/users` (role `guru` +
-   `className` kelas tanggung jawabnya).
+   Akun wali kelas dibuat admin lewat `POST /admin/users` (role `guru` +
+   `className`); kelasnya wajib — satu wali kelas menempel pada satu kelas.
 9. **Sesuaikan `apps/api/wrangler.toml`** — isi `B2_ENDPOINT` dengan
    endpoint dari langkah 3 (region tanda tangan diambil dari situ) dan
    pastikan `B2_BUCKET = "absensi-taruna-selfie"`. Tidak ada binding R2

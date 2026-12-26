@@ -232,7 +232,7 @@ fun LoginScreen(
             }
             Spacer(Modifier.height(14.dp))
             Text(
-                "Lupa password? Hubungi guru/admin untuk reset. " +
+                "Lupa password? Hubungi wali kelas/admin untuk reset. " +
                     "Password tidak disimpan di HP ini.",
                 fontSize = 11.sp,
                 lineHeight = 16.sp,

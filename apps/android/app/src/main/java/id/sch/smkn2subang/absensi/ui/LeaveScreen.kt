@@ -295,7 +295,7 @@ fun LeaveScreen(
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                "Jelaskan secara singkat dan jelas. Guru kelas yang " +
+                "Jelaskan secara singkat dan jelas. Wali kelas yang " +
                     "menyetujui atau menolak pengajuan ini.",
                 fontSize = 11.sp,
                 lineHeight = 16.sp,

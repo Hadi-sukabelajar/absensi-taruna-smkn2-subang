@@ -523,7 +523,7 @@ export function createApp(options: AppOptions): (request: Request) => Promise<Re
           timeLabel: time.timeLabel,
           message:
             saved.status === "perlu_verifikasi"
-              ? "Absensi tercatat dan perlu verifikasi guru."
+              ? "Absensi tercatat dan perlu verifikasi wali kelas."
               : type === "masuk"
                 ? saved.status === "terlambat"
                   ? "Absensi masuk tercatat (terlambat)."
@@ -824,7 +824,7 @@ export function createApp(options: AppOptions): (request: Request) => Promise<Re
       // --- Area guru/admin ---
       if (path.startsWith("/admin/")) {
         if (user.role === "taruna") {
-          return error(403, "FORBIDDEN", "Area ini khusus guru/admin.");
+          return error(403, "FORBIDDEN", "Area ini khusus wali kelas/admin.");
         }
         // Guru hanya melihat kelas tanggung jawabnya; admin melihat semua.
         // Guru tanpa kelas yang ditetapkan tidak melihat data taruna mana pun.
@@ -1048,7 +1048,7 @@ export function createApp(options: AppOptions): (request: Request) => Promise<Re
               return error(
                 403,
                 "FORBIDDEN",
-                "Guru hanya dapat mengubah taruna kelasnya.",
+                "Wali kelas hanya dapat mengubah taruna kelasnya.",
               );
             }
           }
@@ -1089,6 +1089,9 @@ export function createApp(options: AppOptions): (request: Request) => Promise<Re
             if (target.role === "taruna" && !className) {
               return error(400, "VALIDATION", "Kelas wajib diisi untuk taruna.");
             }
+            if (target.role === "guru" && !className) {
+              return error(400, "VALIDATION", "Kelas wajib diisi untuk wali kelas.");
+            }
             if (target.role === "admin" && className) {
               return error(400, "VALIDATION", "Akun admin tidak memiliki kelas.");
             }
@@ -1096,7 +1099,7 @@ export function createApp(options: AppOptions): (request: Request) => Promise<Re
               return error(
                 403,
                 "FORBIDDEN",
-                "Guru tidak dapat memindah taruna ke kelas lain.",
+                "Wali kelas tidak dapat memindah taruna ke kelas lain.",
               );
             }
             patch.className = className;
@@ -1203,6 +1206,9 @@ export function createApp(options: AppOptions): (request: Request) => Promise<Re
           if (!nit || !name) return error(400, "VALIDATION", "NIT dan nama wajib diisi.");
           if (role === "taruna" && !className) {
             return error(400, "VALIDATION", "Kelas wajib diisi untuk taruna.");
+          }
+          if (role === "guru" && !className) {
+            return error(400, "VALIDATION", "Kelas wajib diisi untuk wali kelas.");
           }
           if (givenPassword && givenPassword.length < 8) {
             return error(400, "VALIDATION", "Password awal minimal 8 karakter.");

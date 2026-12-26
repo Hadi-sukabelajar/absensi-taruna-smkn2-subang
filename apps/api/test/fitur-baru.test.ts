@@ -426,6 +426,26 @@ test("kelola akun: daftar, ubah terbatas guru, gender, nonaktif", async () => {
     400,
   );
 
+  // Wali kelas wajib menempel pada satu kelas (create maupun edit).
+  assert.equal(
+    (await call(admin, "/admin/users", {
+      method: "POST",
+      body: { nit: "guru99", name: "Wali Tanpa Kelas", role: "guru" },
+    })).status,
+    400,
+  );
+  const wali = await call(admin, "/admin/users", {
+    method: "POST",
+    body: { nit: "guru99", name: "Wali Kelas Uji", role: "guru", className: "XI RPL A" },
+  });
+  assert.equal(wali.status, 201);
+  assert.equal(
+    (await call(admin, "/admin/users/guru99", {
+      method: "PATCH", body: { className: null },
+    })).status,
+    400,
+  );
+
   // Nonaktifkan taruna: login berikutnya ditolak.
   assert.equal(
     (await call(admin, "/admin/users/taruna-2", {
