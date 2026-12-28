@@ -73,6 +73,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -90,74 +92,103 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * Palet persis `core/theme.dart` referensi Flutter. Layar satu paket
- * bisa memakai [AppColors] langsung tanpa import.
+ * Palet redesign STEMPERT (mockup `Redesign STEMPERT-project`):
+ * latar `#F5F7FA`, tinta `#06254A`, abu `#5B6776`, garis `#E3E8EF`,
+ * aksen `#0A62BD`, dan status hadir/terlambat/izin/alfa. Layar satu
+ * paket bisa memakai [AppColors] langsung tanpa import.
  */
 object AppColors {
-    val brand50 = Color(0xFFEEF7FF)
-    val brand100 = Color(0xFFD8EDFF)
-    val brand200 = Color(0xFFB9E0FF)
-    val brand300 = Color(0xFF89CDFF)
-    val brand400 = Color(0xFF52B0FF)
-    val brand500 = Color(0xFF2B91F7)
-    val brand600 = Color(0xFF1473E6)
-    val brand700 = Color(0xFF0E5BBD)
-    val brand800 = Color(0xFF0E4C96)
-    val brand900 = Color(0xFF0B2E59)
-    val brand950 = Color(0xFF071F3D)
+    val brand50 = Color(0xFFE6F1FC)
+    val brand100 = Color(0xFFD3E7FA)
+    val brand200 = Color(0xFFB4D6F6)
+    val brand300 = Color(0xFF86BCED)
+    val brand400 = Color(0xFF4E97DD)
+    val brand500 = Color(0xFF2379C9)
+    val brand600 = Color(0xFF0A62BD)
+    val brand700 = Color(0xFF0953A1)
+    val brand800 = Color(0xFF0A4585)
+    val brand900 = Color(0xFF083A6E)
+    val brand950 = Color(0xFF06254A)
 
-    val leaf50 = Color(0xFFEFFAF2)
-    val leaf100 = Color(0xFFD9F4E0)
-    val leaf200 = Color(0xFFB5E9C5)
-    val leaf300 = Color(0xFF84D7A1)
-    val leaf400 = Color(0xFF4CBD78)
-    val leaf500 = Color(0xFF27A35A)
-    val leaf600 = Color(0xFF178447)
-    val leaf700 = Color(0xFF14693B)
+    val leaf50 = Color(0xFFE9F5EF)
+    val leaf100 = Color(0xFFD6EBE0)
+    val leaf200 = Color(0xFFB4DBC9)
+    val leaf300 = Color(0xFF8AC5A9)
+    val leaf400 = Color(0xFF4FA97F)
+    val leaf500 = Color(0xFF17734A)
+    val leaf600 = Color(0xFF14693B)
+    val leaf700 = Color(0xFF0F5533)
 
-    val slate50 = Color(0xFFF8FAFC)
-    val slate100 = Color(0xFFF1F5F9)
-    val slate200 = Color(0xFFE2E8F0)
-    val slate300 = Color(0xFFCBD5E1)
-    val slate400 = Color(0xFF94A3B8)
-    val slate500 = Color(0xFF64748B)
-    val slate600 = Color(0xFF475569)
-    val slate700 = Color(0xFF334155)
-    val slate800 = Color(0xFF1E293B)
-    val slate900 = Color(0xFF0F172A)
+    val slate50 = Color(0xFFFAFBFC)
+    val slate100 = Color(0xFFF1F4F8)
+    val slate200 = Color(0xFFE3E8EF)
+    val slate300 = Color(0xFFD3DAE3)
+    val slate400 = Color(0xFF97A2B1)
+    val slate500 = Color(0xFF5B6776)
+    val slate600 = Color(0xFF475466)
+    val slate700 = Color(0xFF3A4557)
+    val slate800 = Color(0xFF1F3348)
+    val slate900 = Color(0xFF06254A)
 
-    val emerald = Color(0xFF10B981)
-    val emeraldDark = Color(0xFF047857)
-    val emerald50 = Color(0xFFECFDF5)
-    val amber = Color(0xFFF59E0B)
-    val amberDark = Color(0xFFB45309)
-    val amber50 = Color(0xFFFFFBEB)
-    val sky = Color(0xFF0EA5E9)
-    val skyDark = Color(0xFF0369A1)
-    val sky50 = Color(0xFFF0F9FF)
-    val violet = Color(0xFF8B5CF6)
-    val violetDark = Color(0xFF6D28D9)
-    val violet50 = Color(0xFFF5F3FF)
-    val rose = Color(0xFFF43F5E)
-    val roseDark = Color(0xFFBE123C)
-    val rose50 = Color(0xFFFFF1F2)
+    val emerald = Color(0xFF17734A)
+    val emeraldDark = Color(0xFF14693B)
+    val emerald50 = Color(0xFFE9F5EF)
+    val amber = Color(0xFF8A5A00)
+    val amberDark = Color(0xFF6E4800)
+    val amber50 = Color(0xFFFAF1E2)
+    val sky = Color(0xFF0A62BD)
+    val skyDark = Color(0xFF0953A1)
+    val sky50 = Color(0xFFE6F1FC)
+    val violet = Color(0xFF6D43C9)
+    val violetDark = Color(0xFF5B34AE)
+    val violet50 = Color(0xFFF1EBFD)
+    val rose = Color(0xFFB3261E)
+    val roseDark = Color(0xFF8F1E18)
+    val rose50 = Color(0xFFFBEAE9)
 
-    val background = Color(0xFFF4F7FB)
+    val background = Color(0xFFF5F7FA)
     val surface = Color.White
+
+    /** Tinta utama desain (teks judul, kartu gelap, tombol gelap). */
+    val ink = Color(0xFF06254A)
+
+    /** Garis pemisah kartu/field sesuai desain (`#E3E8EF`). */
+    val line = Color(0xFFE3E8EF)
+
+    /** Teks sekunder di atas kartu gelap (`#C8D5E6`). */
+    val onInkMuted = Color(0xFFC8D5E6)
+
+    /** Latar area kamera selfie sesuai desain (`#25364A`). */
+    val cameraPlaceholder = Color(0xFF25364A)
 }
 
 /**
- * Kartu dasar referensi (`AppCard` di ui.dart): putih, radius 18,
- * border slate200 80%, bayangan sangat tipis. Varian [gradient]
- * tanpa border dengan bayangan lebih dalam, seperti kartu hero.
+ * Keluarga Plus Jakarta Sans (400/600/700/800) sesuai desain.
+ * Dipakai seluruh [androidx.compose.material3.Typography] lewat
+ * [androidx.compose.material3.MaterialTheme], jadi `Text` turunan
+ * ikut memakai font ini tanpa menyetel `fontFamily` satu per satu.
+ */
+object AppFont {
+    val family = FontFamily(
+        Font(R.font.plus_jakarta_sans_regular, FontWeight.W400),
+        Font(R.font.plus_jakarta_sans_semibold, FontWeight.W600),
+        Font(R.font.plus_jakarta_sans_bold, FontWeight.W700),
+        Font(R.font.plus_jakarta_sans_extrabold, FontWeight.W800),
+    )
+}
+
+/**
+ * Kartu dasar sesuai desain: putih, radius 16, garis `#E3E8EF` 1px
+ * tanpa bayangan. Varian [gradient] tanpa garis dengan bayangan
+ * lebih dalam, seperti kartu hero.
  */
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,
-    padding: PaddingValues = PaddingValues(20.dp),
+    padding: PaddingValues = PaddingValues(16.dp),
     onClick: (() -> Unit)? = null,
     gradient: Brush? = null,
-    borderRadius: Dp = 18.dp,
+    borderRadius: Dp = 16.dp,
     content: @Composable () -> Unit,
 ) {
     val shape = RoundedCornerShape(borderRadius)
@@ -180,11 +211,11 @@ fun AppCard(
             shape = shape,
             color = if (gradient == null) Color.White else Color.Transparent,
             border = if (gradient == null) {
-                BorderStroke(1.dp, AppColors.slate200.copy(alpha = 0.8f))
+                BorderStroke(1.dp, AppColors.line)
             } else {
                 null
             },
-            shadowElevation = if (gradient == null) 2.dp else 6.dp,
+            shadowElevation = if (gradient == null) 0.dp else 6.dp,
             content = inner,
         )
     } else {
@@ -193,11 +224,11 @@ fun AppCard(
             shape = shape,
             color = if (gradient == null) Color.White else Color.Transparent,
             border = if (gradient == null) {
-                BorderStroke(1.dp, AppColors.slate200.copy(alpha = 0.8f))
+                BorderStroke(1.dp, AppColors.line)
             } else {
                 null
             },
-            shadowElevation = if (gradient == null) 2.dp else 6.dp,
+            shadowElevation = if (gradient == null) 0.dp else 6.dp,
             content = inner,
         )
     }
@@ -362,8 +393,8 @@ fun InfoNote(
 }
 
 /**
- * Tombol utama referensi (FilledButton theme): brand900, radius 10,
- * teks 12.5 w700. Tinggi 48 seperti tombol login referensi.
+ * Tombol utama sesuai desain: aksen `#0A62BD`, radius 14, tinggi 52,
+ * teks 15 w700 putih.
  */
 @Composable
 fun PrimaryActionButton(
@@ -371,15 +402,15 @@ fun PrimaryActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    containerColor: Color = AppColors.brand900,
+    containerColor: Color = AppColors.brand600,
 ) {
     Button(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
-            .height(48.dp),
-        shape = RoundedCornerShape(10.dp),
+            .height(52.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             contentColor = Color.White,
@@ -389,11 +420,11 @@ fun PrimaryActionButton(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 11.dp),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
     ) {
-        Text(text, fontSize = 12.5.sp, fontWeight = FontWeight.W700)
+        Text(text, fontSize = 15.sp, fontWeight = FontWeight.W700)
     }
 }
 
-/** Tombol utama dengan ikon, untuk aksi di dalam kartu/hero. */
+/** Tombol utama padat: aksen `#0A62BD`, radius 12, tinggi 48. */
 @Composable
 fun AppButton(
     text: String,
@@ -401,14 +432,14 @@ fun AppButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     icon: ImageVector? = null,
-    containerColor: Color = AppColors.brand900,
+    containerColor: Color = AppColors.brand600,
     contentColor: Color = Color.White,
 ) {
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.height(42.dp),
-        shape = RoundedCornerShape(10.dp),
+        modifier = modifier.height(48.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             contentColor = contentColor,
@@ -422,11 +453,11 @@ fun AppButton(
             Icon(icon, contentDescription = null, modifier = Modifier.size(17.dp))
             Spacer(Modifier.width(6.dp))
         }
-        Text(text, fontSize = 12.5.sp, fontWeight = FontWeight.W700)
+        Text(text, fontSize = 14.sp, fontWeight = FontWeight.W700)
     }
 }
 
-/** Tombol sekunder referensi (OutlinedButton theme). */
+/** Tombol sekunder sesuai desain: putih, garis `#E3E8EF`, teks tinta. */
 @Composable
 fun SecondaryButton(
     text: String,
@@ -437,21 +468,21 @@ fun SecondaryButton(
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(14.dp),
         border = BorderStroke(
             1.dp,
-            if (enabled) AppColors.slate200 else AppColors.slate100,
+            if (enabled) AppColors.line else AppColors.slate100,
         ),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = Color.White,
-            contentColor = AppColors.slate700,
+            contentColor = AppColors.slate900,
             disabledContainerColor = Color.White,
             disabledContentColor = AppColors.slate400,
         ),
         contentPadding = PaddingValues(horizontal = 15.dp, vertical = 11.dp),
-        modifier = modifier.height(48.dp),
+        modifier = modifier.height(52.dp),
     ) {
-        Text(text, fontSize = 12.5.sp, fontWeight = FontWeight.W700)
+        Text(text, fontSize = 15.sp, fontWeight = FontWeight.W700)
     }
 }
 
@@ -692,14 +723,14 @@ private data class StatusTone(val color: Color, val background: Color, val borde
 
 private fun statusTone(status: String): StatusTone = when (status) {
     "tepat_waktu", "hadir", "pulang" -> StatusTone(
-        AppColors.emerald, AppColors.emerald50, Color(0xFFA7F3D0),
+        AppColors.emerald, AppColors.emerald50, AppColors.leaf200,
     )
     "terlambat", "telat", "perlu_verifikasi" -> StatusTone(
-        AppColors.amber, AppColors.amber50, Color(0xFFFDE68A),
+        AppColors.amber, AppColors.amber50, Color(0xFFE6D3A8),
     )
-    "izin" -> StatusTone(AppColors.sky, AppColors.sky50, Color(0xFFBAE6FD))
-    "sakit" -> StatusTone(AppColors.violet, AppColors.violet50, Color(0xFFDDD6FE))
-    "alfa", "alpha" -> StatusTone(AppColors.rose, AppColors.rose50, Color(0xFFFECDD3))
+    "izin" -> StatusTone(AppColors.sky, AppColors.sky50, AppColors.brand200)
+    "sakit" -> StatusTone(AppColors.violet, AppColors.violet50, Color(0xFFCFC0F5))
+    "alfa", "alpha" -> StatusTone(AppColors.rose, AppColors.rose50, Color(0xFFEFC5C2))
     else -> StatusTone(AppColors.slate500, AppColors.slate100, AppColors.slate200)
 }
 
@@ -750,10 +781,10 @@ fun leaveStatusLabel(status: String): String = when (status) {
 fun LeaveStatusPill(status: String) {
     val tone = when (status) {
         "disetujui" -> StatusTone(
-            AppColors.emerald, AppColors.emerald50, Color(0xFFA7F3D0),
+            AppColors.emerald, AppColors.emerald50, AppColors.leaf200,
         )
-        "ditolak" -> StatusTone(AppColors.rose, AppColors.rose50, Color(0xFFFECDD3))
-        else -> StatusTone(AppColors.amber, AppColors.amber50, Color(0xFFFDE68A))
+        "ditolak" -> StatusTone(AppColors.rose, AppColors.rose50, Color(0xFFEFC5C2))
+        else -> StatusTone(AppColors.amber, AppColors.amber50, Color(0xFFE6D3A8))
     }
     Box(
         modifier = Modifier
@@ -899,7 +930,7 @@ fun ScreenHeader(title: String, subtitle: String) {
 
 enum class StatTone { Brand, Green, Amber, Rose, Violet }
 
-/** Ubin statistik referensi (`StatTile`): chip ikon + label + angka 22. */
+/** Ubin statistik sesuai desain: putih radius 16, angka 24 w800 warna status. */
 @Composable
 fun StatTile(
     icon: ImageVector,
@@ -914,24 +945,20 @@ fun StatTile(
         StatTone.Amber -> AppColors.amber to AppColors.amber50
         StatTone.Rose -> AppColors.rose to AppColors.rose50
         StatTone.Violet -> AppColors.violet to AppColors.violet50
-        StatTone.Brand -> AppColors.brand700 to AppColors.brand50
+        StatTone.Brand -> AppColors.brand600 to AppColors.brand50
     }
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(Color.White)
-            .border(
-                1.dp,
-                AppColors.slate200.copy(alpha = 0.8f),
-                RoundedCornerShape(12.dp),
-            )
-            .padding(14.dp),
+            .border(1.dp, AppColors.line, RoundedCornerShape(16.dp))
+            .padding(16.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Box(
             modifier = Modifier
                 .size(36.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .background(background),
             contentAlignment = Alignment.Center,
         ) {
@@ -943,8 +970,8 @@ fun StatTile(
                 label,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                fontSize = 11.sp,
-                lineHeight = 13.2.sp,
+                fontSize = 13.sp,
+                lineHeight = 16.sp,
                 fontWeight = FontWeight.W600,
                 color = AppColors.slate500,
             )
@@ -953,11 +980,11 @@ fun StatTile(
                 value,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                fontSize = 22.sp,
-                lineHeight = 23.1.sp,
+                fontSize = 24.sp,
+                lineHeight = 26.sp,
                 letterSpacing = (-0.4).sp,
                 fontWeight = FontWeight.W800,
-                color = AppColors.slate900,
+                color = foreground,
             )
             if (hint != null) {
                 Spacer(Modifier.height(5.dp))
@@ -965,8 +992,8 @@ fun StatTile(
                     hint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    fontSize = 10.sp,
-                    lineHeight = 12.sp,
+                    fontSize = 11.sp,
+                    lineHeight = 13.sp,
                     color = AppColors.slate400,
                 )
             }
@@ -986,37 +1013,33 @@ fun StatCard(
     val onDark = container == AppColors.brand900 || container == AppColors.brand950
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(container)
             .then(
                 if (container == Color.White) {
-                    Modifier.border(
-                        1.dp,
-                        AppColors.slate200.copy(alpha = 0.8f),
-                        RoundedCornerShape(12.dp),
-                    )
+                    Modifier.border(1.dp, AppColors.line, RoundedCornerShape(16.dp))
                 } else {
                     Modifier
                 },
             )
-            .padding(14.dp),
+            .padding(16.dp),
     ) {
         Text(
             label,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            fontSize = 11.sp,
-            lineHeight = 13.2.sp,
+            fontSize = 13.sp,
+            lineHeight = 16.sp,
             fontWeight = FontWeight.W600,
-            color = if (onDark) Color.White.copy(alpha = 0.7f) else AppColors.slate500,
+            color = if (onDark) AppColors.onInkMuted else AppColors.slate500,
         )
         Spacer(Modifier.height(4.dp))
         Text(
             value,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            fontSize = 22.sp,
-            lineHeight = 23.1.sp,
+            fontSize = 24.sp,
+            lineHeight = 26.sp,
             letterSpacing = (-0.4).sp,
             fontWeight = FontWeight.W800,
             color = valueColor,
@@ -1194,25 +1217,25 @@ fun EmptyCard(title: String, subtitle: String) {
 }
 
 /**
- * Warna field teks persis inputDecorationTheme referensi: isi slate50,
- * border slate200, fokus brand400 1.4, error rose, label slate500 /
- * brand700 saat fokus, hint slate400.
+ * Warna field teks sesuai desain: isi putih, garis `#E3E8EF`,
+ * fokus aksen `#0A62BD`, error merah, label tinta / aksen saat
+ * fokus, placeholder slate400.
  */
 @Composable
 fun appFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = AppColors.slate800,
-    unfocusedTextColor = AppColors.slate800,
+    focusedTextColor = AppColors.slate900,
+    unfocusedTextColor = AppColors.slate900,
     disabledTextColor = AppColors.slate400,
-    errorTextColor = AppColors.slate800,
-    focusedContainerColor = AppColors.slate50,
-    unfocusedContainerColor = AppColors.slate50,
-    disabledContainerColor = AppColors.slate50,
-    errorContainerColor = AppColors.slate50,
-    cursorColor = AppColors.brand700,
+    errorTextColor = AppColors.slate900,
+    focusedContainerColor = Color.White,
+    unfocusedContainerColor = Color.White,
+    disabledContainerColor = Color.White,
+    errorContainerColor = Color.White,
+    cursorColor = AppColors.brand600,
     errorCursorColor = AppColors.roseDark,
-    focusedBorderColor = AppColors.brand400,
-    unfocusedBorderColor = AppColors.slate200,
-    disabledBorderColor = AppColors.slate200,
+    focusedBorderColor = AppColors.brand600,
+    unfocusedBorderColor = AppColors.line,
+    disabledBorderColor = AppColors.line,
     errorBorderColor = AppColors.rose,
     focusedLabelColor = AppColors.brand700,
     unfocusedLabelColor = AppColors.slate500,
@@ -1226,8 +1249,8 @@ fun appFieldColors() = OutlinedTextFieldDefaults.colors(
 )
 
 /**
- * Pembungkus field referensi (`AppField`): label kapital 10.5 di atas
- * field, lalu hint slate400 atau error roseDark di bawahnya.
+ * Pembungkus field sesuai desain: label 13 w600 sewarna tinta di
+ * atas field, lalu hint slate400 atau error roseDark di bawahnya.
  */
 @Composable
 fun AppField(
@@ -1239,11 +1262,10 @@ fun AppField(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            label.uppercase(),
-            fontSize = 10.5.sp,
-            fontWeight = FontWeight.W700,
-            letterSpacing = 0.5.sp,
-            color = AppColors.slate500,
+            label,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.W600,
+            color = AppColors.slate900,
         )
         Spacer(Modifier.height(6.dp))
         content()
@@ -1257,12 +1279,12 @@ fun AppField(
             )
         } else if (hint != null) {
             Spacer(Modifier.height(6.dp))
-            Text(hint, fontSize = 11.sp, color = AppColors.slate400)
+            Text(hint, fontSize = 11.sp, color = AppColors.slate500)
         }
     }
 }
 
-/** Chip pilihan tunggal gaya chipTheme referensi: radius 8. */
+/** Chip pilihan tunggal sesuai desain: radius 12, aktif `#E6F1FC`. */
 @Composable
 fun ChoiceChips(
     options: List<String>,
@@ -1280,18 +1302,23 @@ fun ChoiceChips(
             val isSelected = option == selected
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(12.dp))
                     .background(
-                        if (isSelected) AppColors.brand50 else AppColors.slate100,
+                        if (isSelected) AppColors.brand50 else Color.White,
+                    )
+                    .then(
+                        if (isSelected) Modifier else Modifier.border(
+                            1.dp, AppColors.line, RoundedCornerShape(12.dp),
+                        ),
                     )
                     .clickable { onSelect(option) }
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .padding(horizontal = 14.dp, vertical = 9.dp),
             ) {
                 Text(
                     option,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.W700,
-                    color = if (isSelected) AppColors.brand800 else AppColors.slate600,
+                    color = if (isSelected) AppColors.brand700 else AppColors.slate600,
                 )
             }
         }

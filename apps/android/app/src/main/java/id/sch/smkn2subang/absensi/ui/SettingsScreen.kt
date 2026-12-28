@@ -37,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -47,13 +46,6 @@ import androidx.compose.ui.unit.sp
 import id.sch.smkn2subang.absensi.data.LocalSettings
 
 // Palet persis core/theme.dart referensi Flutter.
-private val SetBrand50 = Color(0xFFEEF7FF)
-private val SetBrand700 = Color(0xFF0E5BBD)
-private val SetBrand900 = Color(0xFF0B2E59)
-private val SetSlate200 = Color(0xFFE2E8F0)
-private val SetSlate500 = Color(0xFF64748B)
-private val SetSlate700 = Color(0xFF334155)
-private val SetSlate900 = Color(0xFF0F172A)
 
 /**
  * Pengaturan server (tanpa padanan referensi): kepala dengan tombol
@@ -87,14 +79,14 @@ fun SettingsScreen(
                     .size(40.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(Color.White)
-                    .border(1.dp, SetSlate200, RoundedCornerShape(12.dp))
+                    .border(1.dp, AppColors.slate200, RoundedCornerShape(12.dp))
                     .clickable { onBack() },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     Icons.Rounded.ArrowBack,
                     contentDescription = "Kembali",
-                    tint = SetSlate500,
+                    tint = AppColors.slate500,
                     modifier = Modifier.size(18.dp),
                 )
             }
@@ -106,13 +98,13 @@ fun SettingsScreen(
                     lineHeight = 29.sp,
                     letterSpacing = (-0.7).sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = SetSlate900,
+                    color = AppColors.slate900,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     "Alamat API yang dipakai aplikasi di HP ini.",
                     fontSize = 13.sp,
-                    color = SetSlate500,
+                    color = AppColors.slate500,
                 )
             }
         }
@@ -213,7 +205,7 @@ fun SettingsScreen(
             },
             shape = RoundedCornerShape(10.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = SetBrand900,
+                containerColor = AppColors.brand900,
                 contentColor = Color.White,
             ),
             modifier = Modifier
@@ -244,7 +236,7 @@ fun SettingsScreen(
                 "Kembali",
                 fontSize = 12.5.sp,
                 fontWeight = FontWeight.Bold,
-                color = SetSlate700,
+                color = AppColors.slate700,
             )
         }
         Spacer(Modifier.height(16.dp))
@@ -256,21 +248,15 @@ fun SettingsScreen(
     }
 }
 
-/** AppCard referensi: putih radius 18 border slate200 tipis, padding 20. */
+/** Kartu referensi: putih radius 16 garis `#E3E8EF`, tanpa bayangan. */
 @Composable
 private fun SetCard(content: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = 5.dp,
-                shape = RoundedCornerShape(18.dp),
-                ambientColor = Color(0x0F0B2E59),
-                spotColor = Color(0x0F0B2E59),
-            )
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(Color.White)
-            .border(1.dp, SetSlate200.copy(alpha = 0.8f), RoundedCornerShape(18.dp))
+            .border(1.dp, AppColors.line, RoundedCornerShape(16.dp))
             .padding(20.dp),
     ) {
         content()
@@ -285,7 +271,7 @@ private fun SetSectionTitle(title: String, description: String? = null) {
             fontSize = 16.sp,
             letterSpacing = (-0.2).sp,
             fontWeight = FontWeight.ExtraBold,
-            color = SetSlate900,
+            color = AppColors.slate900,
         )
         if (description != null) {
             Spacer(Modifier.height(2.dp))
@@ -293,7 +279,7 @@ private fun SetSectionTitle(title: String, description: String? = null) {
                 description,
                 fontSize = 11.5.sp,
                 lineHeight = 17.sp,
-                color = SetSlate500,
+                color = AppColors.slate500,
             )
         }
     }
@@ -307,7 +293,7 @@ private fun SetFieldLabel(label: String) {
         fontSize = 10.5.sp,
         fontWeight = FontWeight.Bold,
         letterSpacing = 0.5.sp,
-        color = SetSlate500,
+        color = AppColors.slate500,
     )
 }
 
@@ -318,10 +304,10 @@ private fun SetInfoNote(icon: ImageVector, text: String) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(SetBrand50)
+            .background(AppColors.brand50)
             .border(
                 1.dp,
-                SetBrand700.copy(alpha = 0.14f),
+                AppColors.brand700.copy(alpha = 0.14f),
                 RoundedCornerShape(16.dp),
             )
             .padding(14.dp),
@@ -329,7 +315,7 @@ private fun SetInfoNote(icon: ImageVector, text: String) {
         Icon(
             icon,
             contentDescription = null,
-            tint = SetBrand700,
+            tint = AppColors.brand700,
             modifier = Modifier.size(18.dp),
         )
         Spacer(Modifier.width(10.dp))
@@ -338,7 +324,7 @@ private fun SetInfoNote(icon: ImageVector, text: String) {
             fontSize = 12.sp,
             lineHeight = 19.sp,
             fontWeight = FontWeight.Medium,
-            color = SetBrand700,
+            color = AppColors.brand700,
             modifier = Modifier.weight(1f),
         )
     }

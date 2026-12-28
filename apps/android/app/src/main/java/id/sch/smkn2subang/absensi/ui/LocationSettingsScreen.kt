@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -56,7 +58,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -73,32 +74,10 @@ import id.sch.smkn2subang.absensi.location.LocationProvider
 import java.util.Locale
 import kotlinx.coroutines.launch
 
-// Palet persis core/theme.dart referensi Flutter.
-private val Brand50 = Color(0xFFEEF7FF)
-private val Brand500 = Color(0xFF2B91F7)
-private val Brand600 = Color(0xFF1473E6)
-private val Brand700 = Color(0xFF0E5BBD)
-private val Brand900 = Color(0xFF0B2E59)
-private val Leaf300 = Color(0xFF84D7A1)
-private val Leaf400 = Color(0xFF4CBD78)
-private val Leaf500 = Color(0xFF27A35A)
-private val Slate50 = Color(0xFFF8FAFC)
-private val Slate100 = Color(0xFFF1F5F9)
-private val Slate200 = Color(0xFFE2E8F0)
-private val Slate400 = Color(0xFF94A3B8)
-private val Slate500 = Color(0xFF64748B)
-private val Slate700 = Color(0xFF334155)
-private val Slate900 = Color(0xFF0F172A)
-private val Emerald = Color(0xFF10B981)
-private val EmeraldDark = Color(0xFF047857)
-private val Emerald50 = Color(0xFFECFDF5)
-private val SkyDark = Color(0xFF0369A1)
-private val Sky50 = Color(0xFFF0F9FF)
-
 /**
- * Pengaturan lokasi absen khusus admin meniru
- * pengaturan_lokasi_screen.dart: kartu form Titik Absen Sekolah,
- * kartu pratinjau peta gradien + grid, kartu info cara kerja radius.
+ * Pengaturan lokasi absen khusus admin sesuai mockup `Lokasi`: kepala
+ * halaman, kartu form Titik Absen Sekolah dengan field radius 14,
+ * kartu pratinjau peta gradien + grid, dan kartu info cara kerja radius.
  * Tiga jam aturan kita dan ambil titik dari GPS dipertahankan;
  * disimpan ke server lewat PATCH /admin/settings.
  */
@@ -291,37 +270,30 @@ fun LocationSettingsScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(start = 24.dp, top = 20.dp, end = 24.dp, bottom = 28.dp),
     ) {
-        BrandBar()
-        Column {
-            Text(
-                "Pengaturan Lokasi Absen",
-                fontSize = 25.sp,
-                lineHeight = 29.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = (-0.7).sp,
-                color = Slate900,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                "Atur titik pusat dan radius yang dipakai untuk " +
-                    "memverifikasi lokasi siswa saat absen.",
-                fontSize = 13.sp,
-                lineHeight = 19.sp,
-                color = Slate500,
-            )
-        }
+        // --- Kepala halaman ---
+        ScreenHeader(
+            title = "Pengaturan Lokasi Absen",
+            subtitle = "Atur titik pusat dan radius yang dipakai untuk " +
+                "memverifikasi lokasi siswa saat absen.",
+        )
+        Spacer(Modifier.height(20.dp))
 
-        MessageCard(successMessage, MessageKind.Success)
-        MessageCard(errorMessage)
+        if (!successMessage.isNullOrBlank()) {
+            MessageCard(successMessage, MessageKind.Success)
+            Spacer(Modifier.height(14.dp))
+        }
+        if (!errorMessage.isNullOrBlank()) {
+            MessageCard(errorMessage)
+            Spacer(Modifier.height(14.dp))
+        }
 
         if (loading) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                SkeletonBox(64, 16)
-                SkeletonBox(430, 18)
-                SkeletonBox(430, 18)
+                AppSkeleton(height = 64.dp)
+                AppSkeleton(height = 430.dp, radius = 16.dp)
+                AppSkeleton(height = 430.dp, radius = 16.dp)
             }
         } else {
             if (latitude.isBlank() || longitude.isBlank()) {
@@ -330,240 +302,286 @@ fun LocationSettingsScreen(
                         "akan ditolak server sampai titik ini disimpan.",
                     MessageKind.Warning,
                 )
+                Spacer(Modifier.height(14.dp))
             }
 
-            // Kartu form _kartuForm referensi.
-            RefCard {
-                RefSectionTitle(
-                    title = "Titik Absen Sekolah",
-                    description = "Perubahan langsung berlaku untuk absensi berikutnya.",
-                )
-                FieldLabel("Nama lokasi")
-                OutlinedTextField(
-                    value = schoolName,
-                    onValueChange = { schoolName = it },
-                    placeholder = {
-                        Text("Nama lokasi absen", fontSize = 13.sp, color = Slate400)
-                    },
-                    singleLine = true,
-                    enabled = !saving,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = appFieldColors(),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                FieldHint("Contoh: Gerbang Utama SMKN 2 Subang")
-                Spacer(Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Column(Modifier.weight(1f)) {
-                        FieldLabel("Latitude")
-                        OutlinedTextField(
-                            value = latitude,
-                            onValueChange = { latitude = it },
-                            placeholder = {
-                                Text("-6.548016", fontSize = 13.sp, color = Slate400)
-                            },
-                            singleLine = true,
-                            enabled = !saving,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Text,
-                            ),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = appFieldColors(),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        FieldHint("Contoh: -6.548016")
-                    }
-                    Column(Modifier.weight(1f)) {
-                        FieldLabel("Longitude")
-                        OutlinedTextField(
-                            value = longitude,
-                            onValueChange = { longitude = it },
-                            placeholder = {
-                                Text("107.735453", fontSize = 13.sp, color = Slate400)
-                            },
-                            singleLine = true,
-                            enabled = !saving,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Text,
-                            ),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = appFieldColors(),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        FieldHint("Contoh: 107.735453")
-                    }
-                }
-                Spacer(Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Column(Modifier.weight(1f)) {
-                        FieldLabel("Radius absen (meter)")
-                        OutlinedTextField(
-                            value = radius,
-                            onValueChange = {
-                                radius = it.filter { ch -> ch.isDigit() }
-                            },
-                            placeholder = {
-                                Text("300", fontSize = 13.sp, color = Slate400)
-                            },
-                            singleLine = true,
-                            enabled = !saving,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Number,
-                            ),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = appFieldColors(),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        FieldHint("Radius tegas dari server, tanpa toleransi GPS.")
-                    }
-                    Column(Modifier.weight(1f)) {
-                        FieldLabel("Tepat waktu s.d.")
-                        TimeField(
-                            value = onTimeUntil,
-                            enabled = !saving,
-                            onPick = { onTimeUntil = it },
-                        )
-                        FieldHint("Absen setelah jam ini dicatat telat.")
-                    }
-                }
-                Spacer(Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Column(Modifier.weight(1f)) {
-                        FieldLabel("Absen masuk dibuka")
-                        TimeField(
-                            value = checkInOpensAt,
-                            enabled = !saving,
-                            onPick = { checkInOpensAt = it },
-                        )
-                        FieldHint("Jam mulai absen masuk (WIB).")
-                    }
-                    Column(Modifier.weight(1f)) {
-                        FieldLabel("Absen pulang dibuka")
-                        TimeField(
-                            value = checkOutOpensAt,
-                            enabled = !saving,
-                            onPick = { checkOutOpensAt = it },
-                        )
-                        FieldHint("Jam mulai absen pulang (WIB).")
-                    }
-                }
-                Spacer(Modifier.height(14.dp))
-                OutlinedButton(
-                    onClick = { useMyLocation() },
-                    enabled = !locating && !saving,
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = Color.White,
-                        contentColor = Slate700,
-                    ),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Slate200),
-                    modifier = Modifier.height(42.dp),
-                ) {
-                    if (locating) {
-                        CircularProgressIndicator(
-                            color = Brand700,
-                            strokeWidth = 2.dp,
-                            modifier = Modifier.size(15.dp),
-                        )
-                    } else {
-                        Icon(
-                            Icons.Outlined.MyLocation, contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        if (locating) "Mengambil GPS…" else "Pakai Lokasi Saya",
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.Bold,
+            // --- Kartu form titik absen ---
+            AppCard {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    SectionTitle(
+                        title = "Titik Absen Sekolah",
+                        description = "Perubahan langsung berlaku untuk " +
+                            "absensi berikutnya.",
                     )
-                }
-                FieldHint(
-                    "Berdiri di titik tengah sekolah lalu ketuk " +
-                        "“Pakai Lokasi Saya” untuk mengisi koordinat dari GPS.",
-                )
-                Spacer(Modifier.height(18.dp))
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                    AppField(
+                        label = "Nama lokasi",
+                        hint = "Contoh: Gerbang Utama SMKN 2 Subang",
+                    ) {
+                        OutlinedTextField(
+                            value = schoolName,
+                            onValueChange = { schoolName = it },
+                            placeholder = {
+                                Text("Nama lokasi absen", fontSize = 13.sp)
+                            },
+                            singleLine = true,
+                            enabled = !saving,
+                            shape = RoundedCornerShape(14.dp),
+                            colors = appFieldColors(),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AppField(
+                            label = "Latitude",
+                            hint = "Contoh: -6.548016",
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            OutlinedTextField(
+                                value = latitude,
+                                onValueChange = { latitude = it },
+                                placeholder = {
+                                    Text("-6.548016", fontSize = 13.sp)
+                                },
+                                singleLine = true,
+                                enabled = !saving,
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Text,
+                                ),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = appFieldColors(),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        AppField(
+                            label = "Longitude",
+                            hint = "Contoh: 107.735453",
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            OutlinedTextField(
+                                value = longitude,
+                                onValueChange = { longitude = it },
+                                placeholder = {
+                                    Text("107.735453", fontSize = 13.sp)
+                                },
+                                singleLine = true,
+                                enabled = !saving,
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Text,
+                                ),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = appFieldColors(),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AppField(
+                            label = "Radius absen (meter)",
+                            hint = "Radius tegas dari server, tanpa toleransi GPS.",
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            OutlinedTextField(
+                                value = radius,
+                                onValueChange = {
+                                    radius = it.filter { ch -> ch.isDigit() }
+                                },
+                                placeholder = {
+                                    Text("300", fontSize = 13.sp)
+                                },
+                                singleLine = true,
+                                enabled = !saving,
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Number,
+                                ),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = appFieldColors(),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        AppField(
+                            label = "Tepat waktu s.d.",
+                            hint = "Absen setelah jam ini dicatat telat.",
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            TimeField(
+                                value = onTimeUntil,
+                                enabled = !saving,
+                                onPick = { onTimeUntil = it },
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AppField(
+                            label = "Absen masuk dibuka",
+                            hint = "Jam mulai absen masuk (WIB).",
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            TimeField(
+                                value = checkInOpensAt,
+                                enabled = !saving,
+                                onPick = { checkInOpensAt = it },
+                            )
+                        }
+                        AppField(
+                            label = "Absen pulang dibuka",
+                            hint = "Jam mulai absen pulang (WIB).",
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            TimeField(
+                                value = checkOutOpensAt,
+                                enabled = !saving,
+                                onPick = { checkOutOpensAt = it },
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(16.dp))
+
+                    // --- Ambil titik dari GPS ---
+                    OutlinedButton(
+                        onClick = { useMyLocation() },
+                        enabled = !locating && !saving,
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(
+                            1.dp,
+                            if (locating || saving) {
+                                AppColors.slate100
+                            } else {
+                                AppColors.line
+                            },
+                        ),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = Color.White,
+                            contentColor = AppColors.ink,
+                            disabledContainerColor = Color.White,
+                            disabledContentColor = AppColors.slate400,
+                        ),
+                        contentPadding = PaddingValues(
+                            horizontal = 16.dp,
+                            vertical = 11.dp,
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
+                    ) {
+                        if (locating) {
+                            CircularProgressIndicator(
+                                color = AppColors.brand600,
+                                strokeWidth = 2.dp,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        } else {
+                            Icon(
+                                Icons.Outlined.MyLocation,
+                                contentDescription = null,
+                                modifier = Modifier.size(17.dp),
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            if (locating) "Mengambil GPS…" else "Pakai Lokasi Saya",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.W700,
+                        )
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    InfoNote(
+                        icon = Icons.Outlined.MyLocation,
+                        text = "Berdiri di titik tengah sekolah lalu ketuk " +
+                            "“Pakai Lokasi Saya” untuk mengisi koordinat dari GPS.",
+                    )
+                    Spacer(Modifier.height(12.dp))
+
+                    // --- Simpan (aksen biru, radius 12, tinggi 48) ---
                     Button(
                         onClick = { save() },
                         enabled = !saving,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Brand900,
+                            containerColor = AppColors.brand600,
                             contentColor = Color.White,
+                            disabledContainerColor = AppColors.slate200,
+                            disabledContentColor = AppColors.slate400,
                         ),
-                        modifier = Modifier.height(42.dp),
+                        contentPadding = PaddingValues(
+                            horizontal = 16.dp,
+                            vertical = 11.dp,
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(
+                            defaultElevation = 0.dp,
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
                     ) {
                         if (saving) {
                             CircularProgressIndicator(
                                 color = Color.White,
                                 strokeWidth = 2.dp,
-                                modifier = Modifier.size(15.dp),
+                                modifier = Modifier.size(16.dp),
                             )
                         } else {
                             Icon(
-                                Icons.Outlined.Save, contentDescription = null,
+                                Icons.Outlined.Save,
+                                contentDescription = null,
                                 modifier = Modifier.size(17.dp),
                             )
                         }
                         Spacer(Modifier.width(8.dp))
                         Text(
                             if (saving) "Menyimpan…" else "Simpan pengaturan",
-                            fontSize = 12.5.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.W700,
                         )
                     }
                 }
             }
 
-            // Kartu pratinjau _kartuPratinjau referensi.
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Color.White)
-                    .border(1.dp, Color(0xCCE2E8F0), RoundedCornerShape(18.dp)),
-            ) {
-                Column {
+            Spacer(Modifier.height(16.dp))
+
+            // --- Kartu pratinjau peta ---
+            AppCard(padding = PaddingValues(0.dp)) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     Row(
-                        modifier = Modifier.fillMaxWidth()
-                            .padding(start = 18.dp, top = 16.dp, end = 16.dp, bottom = 14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                start = 16.dp,
+                                top = 16.dp,
+                                end = 16.dp,
+                                bottom = 14.dp,
+                            ),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(
                                 "Pratinjau titik absen",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Slate900,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.W700,
+                                color = AppColors.ink,
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
-                                if (koordinatValid && latValue != null && lngValue != null) {
+                                if (koordinatValid && latValue != null &&
+                                    lngValue != null
+                                ) {
                                     String.format(
                                         Locale.US, "%.7f, %.7f", latValue, lngValue,
                                     )
                                 } else {
                                     "Koordinat belum valid"
                                 },
-                                fontSize = 10.sp,
-                                color = Slate500,
+                                fontSize = 11.sp,
+                                color = AppColors.slate500,
                             )
                         }
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(999.dp))
-                                .background(Sky50)
-                                .padding(horizontal = 10.dp, vertical = 5.dp),
-                        ) {
-                            Text(
-                                "${radius.ifEmpty { "—" }} m",
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.2.sp,
-                                color = SkyDark,
-                            )
-                        }
+                        Spacer(Modifier.width(12.dp))
+                        AppBadge(
+                            label = "${radius.ifEmpty { "—" }} m",
+                            tone = AppBadgeTone.Blue,
+                        )
                     }
                     MapPreview(
                         valid = koordinatValid,
@@ -571,8 +589,14 @@ fun LocationSettingsScreen(
                         nama = schoolName,
                     )
                     Box(
-                        Modifier.fillMaxWidth()
-                            .padding(start = 18.dp, top = 12.dp, end = 18.dp, bottom = 14.dp),
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                start = 12.dp,
+                                top = 6.dp,
+                                end = 16.dp,
+                                bottom = 8.dp,
+                            ),
                     ) {
                         TextButton(
                             onClick = {
@@ -591,73 +615,90 @@ fun LocationSettingsScreen(
                                         "Tidak ada aplikasi peta di HP ini."
                                 }
                             },
-                            enabled = latitude.isNotBlank() && longitude.isNotBlank(),
-                            contentPadding = androidx.compose.foundation.layout
-                                .PaddingValues(0.dp),
-                            modifier = Modifier.height(30.dp),
+                            enabled = latitude.isNotBlank() &&
+                                longitude.isNotBlank(),
+                            contentPadding = PaddingValues(0.dp),
+                            modifier = Modifier.height(32.dp),
                         ) {
                             Icon(
-                                Icons.Outlined.Map, contentDescription = null,
-                                tint = Brand700, modifier = Modifier.size(15.dp),
+                                Icons.Outlined.Map,
+                                contentDescription = null,
+                                tint = AppColors.brand600,
+                                modifier = Modifier.size(16.dp),
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 "Buka di Google Maps",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Brand700,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.W700,
+                                color = AppColors.brand600,
                             )
                         }
                     }
                 }
             }
 
-            // Kartu info _kartuInfo referensi.
-            RefCard {
-                Row(verticalAlignment = Alignment.Top) {
-                    Box(
-                        modifier = Modifier.size(38.dp)
-                            .clip(RoundedCornerShape(12.dp)).background(Emerald50),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            Icons.Outlined.Shield, contentDescription = null,
-                            tint = EmeraldDark, modifier = Modifier.size(19.dp),
-                        )
+            Spacer(Modifier.height(16.dp))
+
+            // --- Kartu info cara kerja radius ---
+            AppCard {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.Top) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(AppColors.brand50),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Outlined.Shield,
+                                contentDescription = null,
+                                tint = AppColors.brand700,
+                                modifier = Modifier.size(19.dp),
+                            )
+                        }
+                        Spacer(Modifier.width(11.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                "Cara kerja radius",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.W700,
+                                color = AppColors.ink,
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                "Server menghitung jarak koordinat siswa ke " +
+                                    "titik ini. Absen diterima bila jarak tidak " +
+                                    "melebihi radius. Gunakan radius yang cukup " +
+                                    "untuk area sekolah, tetapi tidak terlalu " +
+                                    "besar.",
+                                fontSize = 11.5.sp,
+                                lineHeight = 17.sp,
+                                color = AppColors.slate500,
+                            )
+                        }
                     }
-                    Spacer(Modifier.width(11.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            "Cara kerja radius",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Slate900,
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            "Server menghitung jarak koordinat siswa ke titik ini. " +
-                                "Absen diterima bila jarak tidak melebihi radius. " +
-                                "Gunakan radius yang cukup untuk area sekolah, " +
-                                "tetapi tidak terlalu besar.",
-                            fontSize = 10.sp,
-                            lineHeight = 16.sp,
-                            color = Slate500,
-                        )
-                    }
+                    Spacer(Modifier.height(14.dp))
+                    InfoNote(
+                        icon = Icons.Outlined.CheckCircle,
+                        text = "Perubahan langsung dipakai absensi berikutnya.",
+                        color = AppColors.emeraldDark,
+                        background = AppColors.emerald50,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    InfoNote(
+                        icon = Icons.Rounded.Refresh,
+                        text = "Dashboard siswa memuat ulang titik absen " +
+                            "setelah halaman dibuka.",
+                        color = AppColors.brand700,
+                        background = AppColors.brand50,
+                    )
                 }
-                Spacer(Modifier.height(14.dp))
-                InfoBaris(
-                    Icons.Outlined.CheckCircle, Emerald,
-                    "Perubahan langsung dipakai absensi berikutnya.",
-                )
-                Spacer(Modifier.height(8.dp))
-                InfoBaris(
-                    Icons.Rounded.Refresh, Brand500,
-                    "Dashboard siswa memuat ulang titik absen setelah halaman dibuka.",
-                )
             }
         }
 
+        Spacer(Modifier.height(16.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -676,65 +717,16 @@ fun LocationSettingsScreen(
     }
 }
 
-@Composable
-private fun RefCard(content: @Composable () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color.White)
-            .border(1.dp, Color(0xCCE2E8F0), RoundedCornerShape(18.dp))
-            .padding(20.dp),
-    ) {
-        Column { content() }
-    }
-}
-
-@Composable
-private fun RefSectionTitle(title: String, description: String? = null) {
-    Column(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
-        Text(
-            title,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.ExtraBold,
-            letterSpacing = (-0.2).sp,
-            color = Slate900,
-        )
-        if (description != null) {
-            Spacer(Modifier.height(2.dp))
-            Text(description, fontSize = 11.5.sp, lineHeight = 17.sp, color = Slate500)
-        }
-    }
-}
-
-@Composable
-private fun FieldLabel(text: String) {
-    Text(
-        text.uppercase(),
-        fontSize = 10.5.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 0.5.sp,
-        color = Slate500,
-    )
-    Spacer(Modifier.height(6.dp))
-}
-
-@Composable
-private fun FieldHint(text: String) {
-    Spacer(Modifier.height(6.dp))
-    Text(text, fontSize = 11.sp, color = Slate400)
-}
-
-/** _BidangJam referensi: kotak slate50 radius12, ikon jam + chevron. */
+/** Bidang jam referensi: kotak slate50 radius 14, ikon jam + chevron. */
 @Composable
 private fun TimeField(value: String, enabled: Boolean, onPick: (String) -> Unit) {
     val context = LocalContext.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(Slate50)
-            .border(1.dp, Slate200, RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(14.dp))
+            .background(AppColors.slate50)
+            .border(1.dp, AppColors.line, RoundedCornerShape(14.dp))
             .clickable(enabled = enabled) {
                 val parts = value.split(":")
                 val hour = parts.getOrNull(0)?.toIntOrNull() ?: 6
@@ -753,40 +745,44 @@ private fun TimeField(value: String, enabled: Boolean, onPick: (String) -> Unit)
                     true,
                 ).show()
             }
-            .padding(horizontal = 12.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             Icons.Rounded.Schedule, contentDescription = null,
-            tint = Slate400, modifier = Modifier.size(15.dp),
+            tint = AppColors.slate400, modifier = Modifier.size(16.dp),
         )
-        Spacer(Modifier.width(7.dp))
+        Spacer(Modifier.width(8.dp))
         Text(
             value,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = Slate700,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.W600,
+            color = AppColors.ink,
             modifier = Modifier.weight(1f),
         )
         Icon(
             Icons.Rounded.ExpandMore, contentDescription = null,
-            tint = Slate400, modifier = Modifier.size(16.dp),
+            tint = AppColors.slate400, modifier = Modifier.size(18.dp),
         )
     }
 }
 
-/** _PetaPratinjau referensi: gradien brand, grid, lingkaran radius, pin. */
+/** Peta pratinjau referensi: gradien brand, grid, lingkaran radius, pin. */
 @Composable
 private fun MapPreview(valid: Boolean, radiusText: String, nama: String) {
     if (!valid) {
         Box(
-            modifier = Modifier.fillMaxWidth().height(252.dp).background(Slate50),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(252.dp)
+                .background(AppColors.slate50),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 "Masukkan koordinat yang valid untuk melihat peta.",
-                fontSize = 11.sp,
-                color = Slate400,
+                fontSize = 11.5.sp,
+                lineHeight = 17.sp,
+                color = AppColors.slate500,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 24.dp),
             )
@@ -799,7 +795,7 @@ private fun MapPreview(valid: Boolean, radiusText: String, nama: String) {
             .height(252.dp)
             .background(
                 Brush.linearGradient(
-                    colors = listOf(Brand900, Brand600),
+                    colors = listOf(AppColors.brand900, AppColors.brand600),
                     start = Offset.Zero,
                     end = Offset.Infinite,
                 ),
@@ -830,20 +826,34 @@ private fun MapPreview(valid: Boolean, radiusText: String, nama: String) {
         }
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Box(
-                modifier = Modifier.size(150.dp).clip(CircleShape)
-                    .background(Leaf400.copy(alpha = 0.12f))
-                    .border(1.dp, Leaf300.copy(alpha = 0.5f), CircleShape),
+                modifier = Modifier
+                    .size(150.dp)
+                    .clip(CircleShape)
+                    .background(AppColors.leaf400.copy(alpha = 0.14f))
+                    .border(
+                        1.dp,
+                        AppColors.leaf300.copy(alpha = 0.55f),
+                        CircleShape,
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
-                    modifier = Modifier.size(82.dp).clip(CircleShape)
+                    modifier = Modifier
+                        .size(82.dp)
+                        .clip(CircleShape)
                         .background(Color.White.copy(alpha = 0.08f))
-                        .border(1.dp, Color.White.copy(alpha = 0.25f), CircleShape),
+                        .border(
+                            1.dp,
+                            Color.White.copy(alpha = 0.25f),
+                            CircleShape,
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(
-                        modifier = Modifier.size(42.dp).clip(CircleShape)
-                            .background(Leaf500),
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
+                            .background(AppColors.leaf500),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
@@ -855,7 +865,8 @@ private fun MapPreview(valid: Boolean, radiusText: String, nama: String) {
             }
         }
         Box(
-            modifier = Modifier.align(Alignment.TopStart)
+            modifier = Modifier
+                .align(Alignment.TopStart)
                 .padding(12.dp)
                 .clip(RoundedCornerShape(999.dp))
                 .background(Color.Black.copy(alpha = 0.3f))
@@ -864,12 +875,13 @@ private fun MapPreview(valid: Boolean, radiusText: String, nama: String) {
             Text(
                 nama.ifEmpty { "Titik absen" },
                 fontSize = 9.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.W600,
                 color = Color.White,
             )
         }
         Box(
-            modifier = Modifier.align(Alignment.BottomEnd)
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
                 .padding(12.dp)
                 .clip(RoundedCornerShape(999.dp))
                 .background(Color.Black.copy(alpha = 0.3f))
@@ -878,39 +890,9 @@ private fun MapPreview(valid: Boolean, radiusText: String, nama: String) {
             Text(
                 "Radius $radiusText m",
                 fontSize = 9.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.W600,
                 color = Color.White,
             )
         }
     }
-}
-
-@Composable
-private fun InfoBaris(icon: ImageVector, warna: Color, text: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(Slate50)
-            .padding(horizontal = 11.dp, vertical = 9.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Icon(icon, contentDescription = null, tint = warna, modifier = Modifier.size(15.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text,
-            fontSize = 10.sp,
-            lineHeight = 15.sp,
-            color = Slate500,
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
-private fun SkeletonBox(heightDp: Int, radiusDp: Int) {
-    Box(
-        Modifier.fillMaxWidth().height(heightDp.dp)
-            .clip(RoundedCornerShape(radiusDp.dp)).background(Slate100),
-    )
 }

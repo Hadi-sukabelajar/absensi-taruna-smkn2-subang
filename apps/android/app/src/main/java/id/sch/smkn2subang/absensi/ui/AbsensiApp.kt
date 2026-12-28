@@ -69,7 +69,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -356,23 +355,23 @@ fun AbsensiApp() {
  */
 @Composable
 private fun SplashScreen() {
-    // Status bar ikut gelap selama splash, lalu kembali ke tema terang.
+    // Splash putih sesuai desain: status bar ikut terang (ikon gelap).
     val view = LocalView.current
     DisposableEffect(view) {
         val window = (view.context as? Activity)?.window
             ?: return@DisposableEffect onDispose { }
         val previousColor = window.statusBarColor
-        window.statusBarColor = AppColors.brand950.toArgb()
+        window.statusBarColor = Color.White.toArgb()
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility =
-            window.decorView.systemUiVisibility and
-                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
+            window.decorView.systemUiVisibility or
+                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         onDispose {
             window.statusBarColor = previousColor
             @Suppress("DEPRECATION")
             window.decorView.systemUiVisibility =
-                window.decorView.systemUiVisibility or
-                    View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                window.decorView.systemUiVisibility and
+                    View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
         }
     }
 
@@ -390,48 +389,33 @@ private fun SplashScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.brand950),
+            .background(Color.White),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
+        Image(
+            painter = painterResource(R.drawable.logo_full),
+            contentDescription = "Logo STEMPERT",
+            contentScale = ContentScale.Fit,
             modifier = Modifier
-                .size(80.dp)
-                .shadow(12.dp, RoundedCornerShape(26.dp))
-                .clip(RoundedCornerShape(26.dp))
-                .background(Color.White)
-                .padding(10.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Image(
-                painter = painterResource(R.drawable.logo_emblem),
-                contentDescription = "Logo STEMPERT",
-                contentScale = ContentScale.Fit,
-            )
-        }
-        Spacer(Modifier.height(18.dp))
-        Text(
-            "SMKN 2 SUBANG",
-            fontSize = 9.sp,
-            fontWeight = FontWeight.W800,
-            letterSpacing = 2.4.sp,
-            color = AppColors.brand300,
+                .width(240.dp)
+                .height(214.dp),
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(20.dp))
         Text(
-            "Absensi Taruna",
-            fontSize = 15.sp,
-            fontWeight = FontWeight.W800,
-            color = Color.White,
+            "SMKN 2 Subang",
+            fontSize = 14.sp,
+            fontWeight = FontWeight.W600,
+            color = AppColors.slate500,
         )
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(24.dp))
         Box(
             modifier = Modifier
                 .width(96.dp)
                 .height(4.dp)
                 .clip(RoundedCornerShape(99.dp))
                 .clipToBounds()
-                .background(Color.White.copy(alpha = 0.1f)),
+                .background(AppColors.slate100),
         ) {
             Box(
                 modifier = Modifier
@@ -439,14 +423,14 @@ private fun SplashScreen() {
                     .width(48.dp)
                     .height(4.dp)
                     .clip(RoundedCornerShape(99.dp))
-                    .background(AppColors.leaf400),
+                    .background(AppColors.brand600),
             )
         }
         Spacer(Modifier.height(18.dp))
         Text(
             "Memuat sesi...",
-            fontSize = 10.sp,
-            color = AppColors.brand200,
+            fontSize = 11.sp,
+            color = AppColors.slate400,
         )
     }
 }
@@ -485,7 +469,7 @@ private fun MainShell(
     val tabs = if (isStaff) {
         listOf(
             TabItem(
-                "beranda", "Dashboard Wali Kelas", "Home",
+                "beranda", "Beranda", "Beranda",
                 Icons.Outlined.Dashboard, Icons.Filled.Dashboard,
             ),
             TabItem(
@@ -493,7 +477,7 @@ private fun MainShell(
                 Icons.Outlined.HowToReg, Icons.Filled.HowToReg,
             ),
             TabItem(
-                "izin", "Approval Izin", "Approval",
+                "izin", "Approval Izin", "Izin",
                 Icons.Outlined.FactCheck, Icons.Filled.FactCheck,
             ),
             TabItem(
@@ -508,7 +492,7 @@ private fun MainShell(
     } else {
         listOf(
             TabItem(
-                "beranda", "Dashboard", "Home",
+                "beranda", "Beranda", "Beranda",
                 Icons.Outlined.SpaceDashboard, Icons.Filled.SpaceDashboard,
             ),
             TabItem(
@@ -751,16 +735,14 @@ private fun ShellTopBar(
                 AvatarInitial(name = userName, size = 34.dp)
             }
         }
-        HorizontalDivider(color = AppColors.slate200.copy(alpha = 0.6f))
+        HorizontalDivider(color = AppColors.line)
     }
 }
 
 /**
- * Bottom nav persis `_BottomNav`/`_BottomItem` referensi: putih,
- * garis atas slate200 80%, tinggi 62, indikator brand50 42x29
- * radius 9, ikon 18 dan label pendek 9 w700 (nilai _BottomItem;
- * navigationBarTheme 21/10 tertimpa item ini di referensi),
- * aktif brand800, nonaktif slate400.
+ * Bottom nav sesuai desain: putih, garis atas `#E3E8EF`, item tinggi
+ * 52 radius 12 — aktif memakai pil `#E6F1FC` dengan ikon+label
+ * `#0A62BD`, nonaktif transparan `#5B6776`.
  */
 @Composable
 private fun ShellBottomNav(
@@ -773,12 +755,13 @@ private fun ShellBottomNav(
             .fillMaxWidth()
             .background(Color.White),
     ) {
-        HorizontalDivider(color = AppColors.slate200.copy(alpha = 0.8f))
+        HorizontalDivider(color = AppColors.line)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .height(62.dp),
+                .height(68.dp)
+                .padding(horizontal = 8.dp, vertical = 8.dp),
         ) {
             tabs.forEach { tab ->
                 val aktif = tab.id == activeTab
@@ -787,43 +770,32 @@ private fun ShellBottomNav(
                     animationSpec = tween(durationMillis = 180),
                     label = "navIndicator",
                 )
-                val contentColor = if (aktif) AppColors.brand800 else AppColors.slate400
-                Box(
+                val contentColor = if (aktif) AppColors.brand600 else AppColors.slate500
+                Column(
                     modifier = Modifier
                         .weight(1f)
-                        .height(62.dp)
+                        .height(52.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(indicatorColor)
                         .clickable { onSelectTab(tab.id) },
-                    contentAlignment = Alignment.TopCenter,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
                 ) {
-                    Column(
-                        modifier = Modifier.padding(top = 5.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .width(42.dp)
-                                .height(29.dp)
-                                .clip(RoundedCornerShape(9.dp))
-                                .background(indicatorColor),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                if (aktif) tab.activeIcon else tab.icon,
-                                contentDescription = tab.label,
-                                tint = contentColor,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            tab.short,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.W700,
-                            color = contentColor,
-                        )
-                    }
+                    Icon(
+                        if (aktif) tab.activeIcon else tab.icon,
+                        contentDescription = tab.label,
+                        tint = contentColor,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        tab.short,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.W600,
+                        color = contentColor,
+                    )
                 }
             }
         }

@@ -1,17 +1,18 @@
 package id.sch.smkn2subang.absensi.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,18 +23,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.Cancel
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.EventAvailable
-import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,15 +44,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -64,6 +58,7 @@ import id.sch.smkn2subang.absensi.data.ApiClient
 import id.sch.smkn2subang.absensi.data.ApiException
 import id.sch.smkn2subang.absensi.data.AttendanceRecord
 import id.sch.smkn2subang.absensi.data.AttendanceStatistics
+import id.sch.smkn2subang.absensi.data.SchoolSettings
 import id.sch.smkn2subang.absensi.data.Session
 import id.sch.smkn2subang.absensi.data.TodayResult
 import java.time.ZonedDateTime
@@ -72,43 +67,12 @@ import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
-// Palet persis core/theme.dart referensi Flutter.
-private val HomeBrand50 = Color(0xFFEEF7FF)
-private val HomeBrand100 = Color(0xFFD8EDFF)
-private val HomeBrand200 = Color(0xFFB9E0FF)
-private val HomeBrand300 = Color(0xFF89CDFF)
-private val HomeBrand700 = Color(0xFF0E5BBD)
-private val HomeBrand900 = Color(0xFF0B2E59)
-private val HomeBrand950 = Color(0xFF071F3D)
-private val HomeLeaf200 = Color(0xFFB5E9C5)
-private val HomeLeaf300 = Color(0xFF84D7A1)
-private val HomeLeaf400 = Color(0xFF4CBD78)
-private val HomeSlate50 = Color(0xFFF8FAFC)
-private val HomeSlate100 = Color(0xFFF1F5F9)
-private val HomeSlate200 = Color(0xFFE2E8F0)
-private val HomeSlate400 = Color(0xFF94A3B8)
-private val HomeSlate500 = Color(0xFF64748B)
-private val HomeSlate600 = Color(0xFF475569)
-private val HomeSlate800 = Color(0xFF1E293B)
-private val HomeSlate900 = Color(0xFF0F172A)
-private val HomeEmerald = Color(0xFF10B981)
-private val HomeEmeraldDark = Color(0xFF047857)
-private val HomeEmerald50 = Color(0xFFECFDF5)
-private val HomeAmber = Color(0xFFF59E0B)
-private val HomeAmberDark = Color(0xFFB45309)
-private val HomeAmber50 = Color(0xFFFFFBEB)
-private val HomeSky = Color(0xFF0EA5E9)
-private val HomeSky50 = Color(0xFFF0F9FF)
-private val HomeViolet = Color(0xFF8B5CF6)
-private val HomeViolet50 = Color(0xFFF5F3FF)
-private val HomeRose = Color(0xFFF43F5E)
-private val HomeRose50 = Color(0xFFFFF1F2)
-
 /**
- * Dashboard taruna meniru dashboard_screen.dart: sapaan, hero absen
- * gradien navy + ring kehadiran, grid statistik, komposisi donut,
- * aktivitas, dan kartu pengajuan. Data tetap dari API yang sama
- * (status hari ini + statistik bulan ini).
+ * Beranda taruna sesuai mockup `Beranda`: tanggal + sapaan, kartu gelap
+ * status hari ini, tombol absen biru, kartu jam buka, lalu grid
+ * "Bulan ini". Data & aksi tetap dari API yang sama (status hari ini +
+ * statistik bulan ini); kartu Komposisi, Aktivitas, dan Pengajuan Izin
+ * tetap tampil di bawahnya.
  */
 @Composable
 fun HomeScreen(
@@ -161,14 +125,17 @@ fun HomeScreen(
     val checkIn = today?.records?.firstOrNull { it.type == "masuk" }
     val checkOut = today?.records?.firstOrNull { it.type == "pulang" }
     val persen = statistics?.percentage ?: 0.0
+    val sudah = checkIn != null
+    val selesai = sudah && checkOut != null
+    val radiusMeters = settings?.radiusMeters?.toInt() ?: 150
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, top = 18.dp, end = 16.dp, bottom = 28.dp),
+            .padding(start = 24.dp, top = 20.dp, end = 24.dp, bottom = 28.dp),
     ) {
-        // --- Sapaan (AppPageHeader referensi) ---
+        // --- Tanggal + sapaan + muat ulang ---
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Bottom,
@@ -180,21 +147,15 @@ fun HomeScreen(
                             "EEEE, d MMMM yyyy",
                             Locale.forLanguageTag("id-ID"),
                         ),
-                    ).uppercase(),
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp,
-                    color = HomeSlate400,
+                    ),
+                    fontSize = 13.sp,
+                    color = AppColors.slate500,
                 )
-                Spacer(Modifier.height(5.dp))
+                Spacer(Modifier.height(4.dp))
                 Text(
                     "${homeGreeting(now.hour)}, " +
                         session.user.name.trim().split(" ").first(),
-                    fontSize = 25.sp,
-                    lineHeight = 29.sp,
-                    letterSpacing = (-0.7).sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = HomeSlate900,
+                    style = MaterialTheme.typography.headlineSmall,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
@@ -202,77 +163,73 @@ fun HomeScreen(
                         "Semangat menjalani hari, taruna.",
                     fontSize = 13.sp,
                     lineHeight = 19.sp,
-                    color = HomeSlate500,
+                    color = AppColors.slate500,
                 )
             }
             Spacer(Modifier.width(12.dp))
-            OutlinedButton(
+            HomeRefreshButton(
+                loading = loading,
                 onClick = {
                     statisticsReload += 1
                     onRefresh()
                 },
-                enabled = !loading,
-                shape = RoundedCornerShape(10.dp),
-                modifier = Modifier.height(42.dp),
-            ) {
-                Icon(
-                    Icons.Rounded.Refresh,
-                    contentDescription = null,
-                    tint = HomeSlate600,
-                    modifier = Modifier.size(16.dp),
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    if (loading) "Memuat…" else "Muat ulang",
-                    fontSize = 12.5.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = HomeSlate600,
-                )
-            }
+            )
         }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(16.dp))
 
-        // --- Hero absen ---
-        HomeHero(
-            now = now,
-            checkIn = checkIn,
-            checkOut = checkOut,
-            radiusMeters = settings?.radiusMeters?.toInt() ?: 150,
-            persen = persen,
-            loading = loading,
-            onAttendance = onAttendance,
+        // --- Kartu gelap status hari ini ---
+        HomeStatusCard(
+            value = when {
+                checkIn == null -> "Belum absen"
+                else -> statusLabel(checkIn.status)
+            },
+            sub = when {
+                checkIn == null ->
+                    "Tepat waktu sampai ${timeLabel(settings?.onTimeUntil ?: "07:30")}"
+                checkOut == null ->
+                    "Masuk pukul ${recordedTimeLabel(checkIn.recordedAt)} · " +
+                        "pulang dibuka ${timeLabel(settings?.checkOutOpensAt ?: "15:30")}"
+                else ->
+                    "Masuk pukul ${recordedTimeLabel(checkIn.recordedAt)}, " +
+                        "pulang pukul ${recordedTimeLabel(checkOut!!.recordedAt)}."
+            },
         )
         Spacer(Modifier.height(16.dp))
 
+        // --- Tombol absen (biru, radius 14, tinggi 52) ---
+        HomePrimaryButton(
+            text = when {
+                selesai -> "Sudah tercatat"
+                sudah -> "Absen pulang"
+                else -> "Absen sekarang"
+            },
+            icon = if (sudah) {
+                Icons.Rounded.ArrowForward
+            } else {
+                Icons.Outlined.PhotoCamera
+            },
+            enabled = !loading && !selesai,
+            onClick = { onAttendance(if (sudah) "pulang" else "masuk") },
+        )
+        Spacer(Modifier.height(16.dp))
+
+        // --- Kartu jam buka / status catatan hari ini ---
         if (loading && today == null) {
-            HomeSkeleton(70)
+            AppSkeleton(height = 70.dp)
             Spacer(Modifier.height(16.dp))
-            HomeSkeleton(220)
+            AppSkeleton(height = 150.dp)
         } else if (today == null) {
             MessageCard(
                 "Status belum dapat dimuat dari server. Periksa internet lalu muat ulang.",
                 MessageKind.Warning,
             )
         } else {
-            // Status masuk/pulang hari ini (data kita punya dua catatan).
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                HomeTodayCard(
-                    title = "Masuk",
-                    record = checkIn,
-                    emptyDetail = "Dibuka ${timeLabel(settings?.checkInOpensAt ?: "06:10")}, " +
-                        "tepat waktu s.d. ${timeLabel(settings?.onTimeUntil ?: "07:30")}",
-                    modifier = Modifier.weight(1f),
-                )
-                HomeTodayCard(
-                    title = "Pulang",
-                    record = checkOut,
-                    emptyDetail = "Dibuka ${timeLabel(settings?.checkOutOpensAt ?: "15:30")}",
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            HomeOpenCard(
+                checkIn = checkIn,
+                checkOut = checkOut,
+                settings = settings,
+                radiusMeters = radiusMeters,
+            )
             if (settings?.schoolLocationSet == false) {
                 Spacer(Modifier.height(12.dp))
                 MessageCard(
@@ -288,21 +245,22 @@ fun HomeScreen(
         }
         Spacer(Modifier.height(16.dp))
 
-        // --- Grid statistik (StatTile referensi, 2 kolom di HP) ---
+        // --- Bulan ini: grid statistik 2 kolom ---
+        SectionTitle("Bulan ini")
+        Spacer(Modifier.height(12.dp))
         when {
             statisticsLoading && statistics == null -> {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HomeSkeleton(76, Modifier.weight(1f))
-                    HomeSkeleton(76, Modifier.weight(1f))
+                    AppSkeleton(height = 84.dp, modifier = Modifier.weight(1f))
+                    AppSkeleton(height = 84.dp, modifier = Modifier.weight(1f))
                 }
-                Spacer(Modifier.height(16.dp))
-                HomeSkeleton(300)
+                Spacer(Modifier.height(12.dp))
+                AppSkeleton(height = 300.dp)
             }
             statistics != null -> {
-                val stats = statistics!!
-                HomeStatGrid(stats)
+                HomeStatGrid(stats = statistics!!, persen = persen)
                 Spacer(Modifier.height(16.dp))
-                HomeCompositionCard(stats)
+                HomeCompositionCard(stats = statistics!!)
             }
             else -> MessageCard(
                 statisticsError ?: "Statistik belum dapat dimuat dari server.",
@@ -312,36 +270,27 @@ fun HomeScreen(
         Spacer(Modifier.height(16.dp))
 
         // --- Aktivitas hari ini ---
-        HomeCard {
-            HomeSectionTitle(
+        AppCard {
+            SectionTitle(
                 title = "Aktivitas Terbaru",
                 description = "Riwayat absensi terakhir",
             )
             val records = today?.records.orEmpty()
                 .sortedBy { it.recordedAt }
             if (records.isEmpty()) {
-                HomeEmptyState(
+                EmptyState(
                     icon = Icons.Outlined.CalendarMonth,
                     title = "Belum ada riwayat",
                     description = "Mulai dengan absen hari ini.",
-                ) {
-                    Button(
-                        onClick = { onAttendance("masuk") },
-                        enabled = !loading,
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = HomeBrand900,
-                            contentColor = Color.White,
-                        ),
-                        modifier = Modifier.height(38.dp),
-                    ) {
-                        Text(
-                            "Absen sekarang",
-                            fontSize = 12.5.sp,
-                            fontWeight = FontWeight.Bold,
+                    action = {
+                        AppButton(
+                            text = "Absen sekarang",
+                            onClick = { onAttendance("masuk") },
+                            enabled = !loading,
+                            icon = Icons.Outlined.PhotoCamera,
                         )
-                    }
-                }
+                    },
+                )
             } else {
                 records.forEachIndexed { index, record ->
                     if (index > 0) {
@@ -349,7 +298,7 @@ fun HomeScreen(
                             Modifier
                                 .fillMaxWidth()
                                 .height(1.dp)
-                                .background(HomeSlate100),
+                                .background(AppColors.slate100),
                         )
                     }
                     Row(
@@ -360,13 +309,13 @@ fun HomeScreen(
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(HomeSlate50),
+                                .background(AppColors.slate50),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
                                 Icons.Outlined.CalendarToday,
                                 contentDescription = null,
-                                tint = HomeSlate400,
+                                tint = AppColors.slate400,
                                 modifier = Modifier.size(17.dp),
                             )
                         }
@@ -376,9 +325,9 @@ fun HomeScreen(
                                 formatDateLongId(record.date),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = HomeSlate800,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.W600,
+                                color = AppColors.slate900,
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
@@ -394,8 +343,8 @@ fun HomeScreen(
                                     },
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                fontSize = 10.sp,
-                                color = HomeSlate400,
+                                fontSize = 12.sp,
+                                color = AppColors.slate500,
                             )
                         }
                         Spacer(Modifier.width(8.dp))
@@ -407,19 +356,20 @@ fun HomeScreen(
         Spacer(Modifier.height(16.dp))
 
         // --- Kartu pengajuan izin ---
-        HomeCard {
-            HomeSectionTitle(
+        AppCard {
+            SectionTitle(
                 title = "Pengajuan Izin",
+                description = null,
                 action = {
                     TextButton(
                         onClick = onOpenLeave,
-                        modifier = Modifier.height(30.dp),
+                        modifier = Modifier.height(32.dp),
                     ) {
                         Text(
                             "Kelola",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = HomeBrand700,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.W700,
+                            color = AppColors.brand600,
                         )
                     }
                 },
@@ -428,7 +378,7 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
-                    .background(HomeSlate50)
+                    .background(AppColors.slate50)
                     .padding(vertical = 16.dp, horizontal = 14.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -436,29 +386,36 @@ fun HomeScreen(
                     Text(
                         "Tidak masuk hari ini? Ajukan izin atau sakit " +
                             "agar tercatat dan disetujui guru.",
-                        fontSize = 11.sp,
-                        lineHeight = 16.sp,
-                        color = HomeSlate500,
+                        fontSize = 13.sp,
+                        lineHeight = 19.sp,
+                        color = AppColors.slate500,
                         textAlign = TextAlign.Center,
                     )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(12.dp))
                     OutlinedButton(
                         onClick = onOpenLeave,
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.height(38.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, AppColors.line),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = Color.White,
+                            contentColor = AppColors.slate700,
+                        ),
+                        contentPadding = PaddingValues(
+                            horizontal = 16.dp,
+                            vertical = 11.dp,
+                        ),
+                        modifier = Modifier.height(52.dp),
                     ) {
                         Icon(
                             Icons.Outlined.Description,
                             contentDescription = null,
-                            tint = HomeSlate600,
-                            modifier = Modifier.size(15.dp),
+                            modifier = Modifier.size(18.dp),
                         )
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(7.dp))
                         Text(
                             "Ajukan Izin / Sakit",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = HomeSlate600,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.W700,
                         )
                     }
                 }
@@ -475,398 +432,186 @@ private fun homeGreeting(hour: Int): String = when {
     else -> "Selamat malam"
 }
 
-/** Hero gradien brand950→brand900→brand700 + lingkaran dekorasi + ring. */
+/** Tombol muat ulang ringkas: putih, garis `#E3E8EF`, radius 12. */
 @Composable
-private fun HomeHero(
-    now: ZonedDateTime,
-    checkIn: AttendanceRecord?,
-    checkOut: AttendanceRecord?,
-    radiusMeters: Int,
-    persen: Double,
-    loading: Boolean,
-    onAttendance: (String) -> Unit,
-) {
-    val sudah = checkIn != null
-    val selesai = sudah && checkOut != null
-    Box(
+private fun HomeRefreshButton(loading: Boolean, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = !loading,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, AppColors.line),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = Color.White,
+            contentColor = AppColors.slate600,
+        ),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+        modifier = Modifier.height(40.dp),
+    ) {
+        Icon(
+            Icons.Rounded.Refresh,
+            contentDescription = null,
+            tint = if (loading) AppColors.slate400 else AppColors.slate600,
+            modifier = Modifier.size(15.dp),
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            if (loading) "Memuat…" else "Muat ulang",
+            fontSize = 12.5.sp,
+            fontWeight = FontWeight.W700,
+        )
+    }
+}
+
+/** Kartu gelap hero (`#06254A`, radius 16): status hari ini. */
+@Composable
+private fun HomeStatusCard(value: String, sub: String) {
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = 10.dp,
-                shape = RoundedCornerShape(20.dp),
-                ambientColor = Color(0x1A0B2E59),
-                spotColor = Color(0x1A0B2E59),
-            )
-            .clip(RoundedCornerShape(20.dp))
-            .background(
-                Brush.linearGradient(
-                    listOf(HomeBrand950, HomeBrand900, HomeBrand700),
-                ),
-            ),
+            .clip(RoundedCornerShape(16.dp))
+            .background(AppColors.brand950)
+            .padding(24.dp),
     ) {
-        // Lingkaran dekorasi kanan atas & kiri bawah.
-        Box(
-            Modifier
-                .size(220.dp)
-                .align(Alignment.TopEnd)
-                .offset(x = 55.dp, y = (-80).dp)
-                .border(1.dp, Color.White.copy(alpha = 0.1f), CircleShape),
+        Text(
+            "Status hari ini",
+            fontSize = 13.sp,
+            color = AppColors.onInkMuted,
         )
-        Box(
-            Modifier
-                .size(130.dp)
-                .align(Alignment.TopEnd)
-                .offset(x = 10.dp, y = 15.dp)
-                .border(1.dp, Color.White.copy(alpha = 0.1f), CircleShape),
+        Spacer(Modifier.height(4.dp))
+        Text(
+            value,
+            fontSize = 28.sp,
+            lineHeight = 32.sp,
+            letterSpacing = (-0.5).sp,
+            fontWeight = FontWeight.W800,
+            color = Color.White,
         )
-        Box(
-            Modifier
-                .size(110.dp)
-                .align(Alignment.BottomStart)
-                .offset(x = 120.dp, y = 30.dp)
-                .clip(CircleShape)
-                .background(HomeLeaf400.copy(alpha = 0.15f)),
+        Spacer(Modifier.height(4.dp))
+        Text(
+            sub,
+            fontSize = 13.sp,
+            lineHeight = 19.sp,
+            color = AppColors.onInkMuted,
         )
-
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(
-                            if (sudah) {
-                                HomeLeaf400.copy(alpha = 0.15f)
-                            } else {
-                                Color(0xFFFBBF24).copy(alpha = 0.15f)
-                            },
-                        )
-                        .border(
-                            1.dp,
-                            if (sudah) {
-                                HomeLeaf300.copy(alpha = 0.3f)
-                            } else {
-                                Color(0xFFFCD34D).copy(alpha = 0.3f)
-                            },
-                            RoundedCornerShape(999.dp),
-                        )
-                        .padding(horizontal = 10.dp, vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        if (sudah) {
-                            Icons.Outlined.CheckCircle
-                        } else {
-                            Icons.Rounded.Schedule
-                        },
-                        contentDescription = null,
-                        tint = if (sudah) HomeLeaf200 else Color(0xFFFDE68A),
-                        modifier = Modifier.size(12.dp),
-                    )
-                    Spacer(Modifier.width(5.dp))
-                    Text(
-                        if (sudah) "SUDAH ABSEN" else "BELUM ABSEN",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 0.4.sp,
-                        color = if (sudah) HomeLeaf200 else Color(0xFFFDE68A),
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(Color.White.copy(alpha = 0.1f))
-                        .padding(horizontal = 10.dp, vertical = 5.dp),
-                ) {
-                    Text(
-                        now.format(
-                            DateTimeFormatter.ofPattern(
-                                "d MMMM yyyy",
-                                Locale.forLanguageTag("id-ID"),
-                            ),
-                        ),
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = HomeBrand100,
-                    )
-                }
-            }
-            Spacer(Modifier.height(18.dp))
-
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    now.format(DateTimeFormatter.ofPattern("HH:mm")),
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 38.sp,
-                    lineHeight = 38.sp,
-                    letterSpacing = (-1.5).sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                )
-                Text(
-                    now.format(DateTimeFormatter.ofPattern(":ss")),
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = HomeBrand200,
-                    modifier = Modifier.padding(start = 2.dp, bottom = 5.dp),
-                )
-                Text(
-                    "WIB",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 1.4.sp,
-                    color = HomeBrand300,
-                    modifier = Modifier.padding(start = 8.dp, bottom = 5.dp),
-                )
-            }
-            Spacer(Modifier.height(16.dp))
-
-            Text(
-                when {
-                    selesai -> "Kehadiranmu sudah tercatat lengkap."
-                    sudah -> "Absen masuk tercatat. Jangan lupa absen pulang."
-                    else -> "Waktunya absen masuk."
-                },
-                fontSize = 19.sp,
-                lineHeight = 23.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color.White,
-            )
-            Spacer(Modifier.height(5.dp))
-            Text(
-                when {
-                    selesai ->
-                        "Masuk pukul ${recordedTimeLabel(checkIn!!.recordedAt)}, " +
-                            "pulang pukul ${recordedTimeLabel(checkOut!!.recordedAt)}. " +
-                            "Terima kasih sudah disiplin."
-                    sudah ->
-                        "Absen pukul ${recordedTimeLabel(checkIn!!.recordedAt)} dengan " +
-                            "status ${statusLabel(checkIn.status).lowercase()}. " +
-                            "Terima kasih sudah disiplin."
-                    else ->
-                        "Pastikan GPS aktif dan izinkan kamera. Foto diambil " +
-                            "langsung dari kamera depan sebagai bukti kehadiran."
-                },
-                fontSize = 12.5.sp,
-                lineHeight = 19.sp,
-                color = HomeBrand100.copy(alpha = 0.78f),
-            )
-            Spacer(Modifier.height(18.dp))
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Button(
-                    onClick = {
-                        onAttendance(if (sudah) "pulang" else "masuk")
-                    },
-                    enabled = !loading && !selesai,
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.White,
-                        contentColor = HomeBrand900,
-                        disabledContainerColor = Color.White.copy(alpha = 0.55f),
-                        disabledContentColor = HomeBrand900,
-                    ),
-                    modifier = Modifier.height(44.dp),
-                ) {
-                    Icon(
-                        if (sudah) {
-                            Icons.Rounded.ArrowForward
-                        } else {
-                            Icons.Outlined.CheckCircle
-                        },
-                        contentDescription = null,
-                        modifier = Modifier.size(17.dp),
-                    )
-                    Spacer(Modifier.width(7.dp))
-                    Text(
-                        when {
-                            selesai -> "Sudah tercatat"
-                            sudah -> "Absen pulang"
-                            else -> "Absen sekarang"
-                        },
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-                if (radiusMeters > 0) {
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(Color.White.copy(alpha = 0.1f))
-                            .padding(horizontal = 11.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            Icons.Outlined.LocationOn,
-                            contentDescription = null,
-                            tint = HomeLeaf300,
-                            modifier = Modifier.size(14.dp),
-                        )
-                        Spacer(Modifier.width(5.dp))
-                        Text(
-                            "Radius $radiusMeters m dari sekolah",
-                            fontSize = 10.sp,
-                            color = HomeBrand100,
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.height(22.dp))
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-            ) {
-                HomeProgressRing(persen = persen, size = 120)
-            }
-        }
     }
 }
 
-/** ProgressRing ui.dart: track putih 15%, busur leaf400→brand300. */
+/** Tombol utama absen: biru `#0A62BD`, radius 14, tinggi 52. */
 @Composable
-private fun HomeProgressRing(persen: Double, size: Int) {
-    Box(
-        modifier = Modifier.size(size.dp),
-        contentAlignment = Alignment.Center,
+private fun HomePrimaryButton(
+    text: String,
+    icon: ImageVector,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(14.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = AppColors.brand600,
+            contentColor = Color.White,
+            disabledContainerColor = AppColors.slate200,
+            disabledContentColor = AppColors.slate400,
+        ),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 11.dp),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp),
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val stroke = 10.dp.toPx()
-            val inset = stroke / 2
-            val arcSize = Size(
-                this.size.width - stroke,
-                this.size.height - stroke,
-            )
-            drawCircle(
-                color = Color.White.copy(alpha = 0.15f),
-                radius = (this.size.minDimension - stroke) / 2,
-                style = Stroke(width = stroke),
-            )
-            drawArc(
-                brush = Brush.sweepGradient(
-                    listOf(HomeLeaf400, HomeBrand300),
-                    center = Offset(this.size.width / 2, this.size.height / 2),
-                ),
-                startAngle = -90f,
-                sweepAngle = (persen.coerceIn(0.0, 100.0) / 100.0 * 360.0).toFloat(),
-                useCenter = false,
-                topLeft = Offset(inset, inset),
-                size = arcSize,
-                style = Stroke(width = stroke, cap = StrokeCap.Round),
-            )
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                "${persen.roundToInt()}%",
-                fontSize = (size * 0.18f).sp,
-                lineHeight = (size * 0.18f).sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color.White,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                "KEHADIRAN",
-                fontSize = 9.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.8.sp,
-                color = Color.White.copy(alpha = 0.62f),
-            )
-        }
+        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(text, fontSize = 15.sp, fontWeight = FontWeight.W700)
     }
 }
 
-/** Kartu status masuk/pulang gaya item referensi. */
+/**
+ * Kartu putih baris "Masuk/Pulang": label + detail di kiri, waktu/nilai
+ * tebal tinta di kanan, badge status bila sudah tercatat, plus baris
+ * radius absen.
+ */
 @Composable
-private fun HomeTodayCard(
-    title: String,
-    record: AttendanceRecord?,
-    emptyDetail: String,
+private fun HomeOpenCard(
+    checkIn: AttendanceRecord?,
+    checkOut: AttendanceRecord?,
+    settings: SchoolSettings?,
+    radiusMeters: Int,
+) {
+    AppCard {
+        HomeOpenRow(
+            label = "Masuk",
+            value = checkIn?.let { recordedTimeLabel(it.recordedAt) }
+                ?: "Belum tercatat",
+            sub = checkIn?.let { statusLabel(it.status) }
+                ?: "Dibuka ${timeLabel(settings?.checkInOpensAt ?: "06:10")}, " +
+                    "tepat waktu s.d. ${timeLabel(settings?.onTimeUntil ?: "07:30")}",
+            status = checkIn?.status,
+        )
+        Spacer(Modifier.height(12.dp))
+        HomeOpenRow(
+            label = "Pulang",
+            value = checkOut?.let { recordedTimeLabel(it.recordedAt) }
+                ?: "Belum tercatat",
+            sub = checkOut?.let { statusLabel(it.status) }
+                ?: "Dibuka ${timeLabel(settings?.checkOutOpensAt ?: "15:30")}",
+            status = checkOut?.status,
+        )
+        Spacer(Modifier.height(12.dp))
+        InfoRow(label = "Radius absen", value = "$radiusMeters m")
+    }
+}
+
+@Composable
+private fun HomeOpenRow(
+    label: String,
+    value: String,
+    sub: String,
+    status: String?,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .shadow(
-                elevation = 4.dp,
-                shape = RoundedCornerShape(18.dp),
-                ambientColor = Color(0x0F0B2E59),
-                spotColor = Color(0x0F0B2E59),
-            )
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color.White)
-            .border(1.dp, HomeSlate200.copy(alpha = 0.8f), RoundedCornerShape(18.dp))
-            .padding(16.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
-                title.uppercase(),
-                fontSize = 9.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = 0.6.sp,
-                color = HomeSlate400,
+                label,
+                fontSize = 14.sp,
+                color = AppColors.slate500,
                 modifier = Modifier.weight(1f),
             )
-            HomeStatusBadge(record?.status ?: "belum")
-        }
-        Spacer(Modifier.height(10.dp))
-        if (record == null) {
+            if (status != null) {
+                HomeStatusBadge(status)
+                Spacer(Modifier.width(8.dp))
+            }
             Text(
-                "Belum tercatat",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = HomeSlate800,
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                emptyDetail,
-                fontSize = 10.sp,
-                lineHeight = 15.sp,
-                color = HomeSlate400,
-            )
-        } else {
-            Text(
-                recordedTimeLabel(record.recordedAt),
-                fontSize = 22.sp,
-                lineHeight = 23.sp,
-                letterSpacing = (-0.4).sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = HomeSlate900,
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                statusLabel(record.status),
-                fontSize = 10.sp,
-                color = HomeSlate500,
+                value,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.W700,
+                color = AppColors.slate900,
             )
         }
+        Spacer(Modifier.height(2.dp))
+        Text(
+            sub,
+            fontSize = 12.sp,
+            lineHeight = 17.sp,
+            color = AppColors.slate400,
+        )
     }
 }
 
-/** Grid StatTile referensi: 2 kolom, ikon 36 di kotak 10. */
+/** Grid "Bulan ini": ubin 2 kolom, angka 24 w800 warna status. */
 @Composable
-private fun HomeStatGrid(stats: AttendanceStatistics) {
+private fun HomeStatGrid(stats: AttendanceStatistics, persen: Double) {
     val items = listOf(
-        HomeStatItem(
-            Icons.Outlined.CheckCircle, "Hadir", stats.hadir,
-            HomeEmerald, HomeEmerald50,
-        ),
-        HomeStatItem(
-            Icons.Rounded.Schedule, "Telat", stats.terlambat,
-            HomeAmber, HomeAmber50,
-        ),
-        HomeStatItem(
-            Icons.Outlined.Description, "Izin", stats.izin,
-            HomeBrand700, HomeBrand50,
-        ),
-        HomeStatItem(
-            Icons.Outlined.EventAvailable, "Sakit", stats.sakit,
-            HomeViolet, HomeViolet50,
-        ),
-        HomeStatItem(
-            Icons.Outlined.Cancel, "Alpha", stats.alfa,
-            HomeRose, HomeRose50,
-        ),
+        HomeStatData("Hadir", stats.hadir.toString(), AppColors.emerald),
+        HomeStatData("Telat", stats.terlambat.toString(), AppColors.amber),
+        HomeStatData("Izin", stats.izin.toString(), AppColors.sky),
+        HomeStatData("Sakit", stats.sakit.toString(), AppColors.violet),
+        HomeStatData("Alpha", stats.alfa.toString(), AppColors.rose),
+        HomeStatData("Kehadiran", "${persen.roundToInt()}%", AppColors.brand600),
     )
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         items.chunked(2).forEach { rowItems ->
@@ -880,67 +625,41 @@ private fun HomeStatGrid(stats: AttendanceStatistics) {
     }
 }
 
-private data class HomeStatItem(
-    val icon: ImageVector,
+private data class HomeStatData(
     val label: String,
-    val value: Int,
-    val foreground: Color,
-    val background: Color,
+    val value: String,
+    val color: Color,
 )
 
+/** Ubin statistik mockup: putih radius 16, angka lalu label. */
 @Composable
-private fun HomeStatTile(item: HomeStatItem, modifier: Modifier = Modifier) {
-    Row(
+private fun HomeStatTile(item: HomeStatData, modifier: Modifier = Modifier) {
+    Column(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(Color.White)
-            .border(1.dp, HomeSlate200.copy(alpha = 0.8f), RoundedCornerShape(12.dp))
-            .padding(14.dp),
+            .border(1.dp, AppColors.line, RoundedCornerShape(16.dp))
+            .padding(16.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(item.background),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                item.icon,
-                contentDescription = null,
-                tint = item.foreground,
-                modifier = Modifier.size(18.dp),
-            )
-        }
-        Spacer(Modifier.width(10.dp))
-        Column {
-            Text(
-                item.label,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                fontSize = 11.sp,
-                lineHeight = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = HomeSlate500,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                item.value.toString(),
-                maxLines = 1,
-                fontSize = 22.sp,
-                lineHeight = 23.sp,
-                letterSpacing = (-0.4).sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = HomeSlate900,
-            )
-            Spacer(Modifier.height(5.dp))
-            Text(
-                "Bulan ini",
-                maxLines = 1,
-                fontSize = 10.sp,
-                lineHeight = 12.sp,
-                color = HomeSlate400,
-            )
-        }
+        Text(
+            item.value,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            fontSize = 24.sp,
+            lineHeight = 26.sp,
+            letterSpacing = (-0.4).sp,
+            fontWeight = FontWeight.W800,
+            color = item.color,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            item.label,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.W600,
+            color = AppColors.slate500,
+        )
     }
 }
 
@@ -948,16 +667,16 @@ private fun HomeStatTile(item: HomeStatItem, modifier: Modifier = Modifier) {
 @Composable
 private fun HomeCompositionCard(stats: AttendanceStatistics) {
     val slices = listOf(
-        Triple("Hadir", stats.hadir, HomeEmerald),
-        Triple("Telat", stats.terlambat, HomeAmber),
-        Triple("Izin", stats.izin, HomeSky),
-        Triple("Sakit", stats.sakit, HomeViolet),
-        Triple("Alpha", stats.alfa, HomeRose),
+        Triple("Hadir", stats.hadir, AppColors.emerald),
+        Triple("Telat", stats.terlambat, AppColors.amber),
+        Triple("Izin", stats.izin, AppColors.sky),
+        Triple("Sakit", stats.sakit, AppColors.violet),
+        Triple("Alpha", stats.alfa, AppColors.rose),
     ).filter { it.second > 0 }
     val total = slices.sumOf { it.second }
 
-    HomeCard {
-        HomeSectionTitle(
+    AppCard {
+        SectionTitle(
             title = "Komposisi",
             description = "Kehadiran bulan ini",
             action = {
@@ -965,7 +684,11 @@ private fun HomeCompositionCard(stats: AttendanceStatistics) {
                     modifier = Modifier
                         .clip(RoundedCornerShape(999.dp))
                         .background(
-                            if (stats.percentage >= 80) HomeEmerald50 else HomeAmber50,
+                            if (stats.percentage >= 80) {
+                                AppColors.emerald50
+                            } else {
+                                AppColors.amber50
+                            },
                         )
                         .padding(horizontal = 10.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -974,9 +697,9 @@ private fun HomeCompositionCard(stats: AttendanceStatistics) {
                         Icons.Rounded.TrendingUp,
                         contentDescription = null,
                         tint = if (stats.percentage >= 80) {
-                            HomeEmeraldDark
+                            AppColors.emeraldDark
                         } else {
-                            HomeAmberDark
+                            AppColors.amberDark
                         },
                         modifier = Modifier.size(12.dp),
                     )
@@ -984,19 +707,19 @@ private fun HomeCompositionCard(stats: AttendanceStatistics) {
                     Text(
                         "${stats.percentage.roundToInt()}%",
                         fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.W700,
                         letterSpacing = 0.2.sp,
                         color = if (stats.percentage >= 80) {
-                            HomeEmeraldDark
+                            AppColors.emeraldDark
                         } else {
-                            HomeAmberDark
+                            AppColors.amberDark
                         },
                     )
                 }
             },
         )
         if (slices.isEmpty()) {
-            HomeEmptyState(
+            EmptyState(
                 icon = Icons.Outlined.CalendarMonth,
                 title = "Belum ada data",
                 description = "Data kehadiran bulan ini akan tampil setelah kamu absen.",
@@ -1037,16 +760,16 @@ private fun HomeCompositionCard(stats: AttendanceStatistics) {
                             total.toString(),
                             fontSize = 24.sp,
                             lineHeight = 24.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = HomeSlate900,
+                            fontWeight = FontWeight.W800,
+                            color = AppColors.slate900,
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
                             "HARI",
                             fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.W700,
                             letterSpacing = 0.8.sp,
-                            color = HomeSlate400,
+                            color = AppColors.slate400,
                         )
                     }
                 }
@@ -1066,16 +789,16 @@ private fun HomeCompositionCard(stats: AttendanceStatistics) {
                     Spacer(Modifier.width(8.dp))
                     Text(
                         label,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = HomeSlate600,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.W500,
+                        color = AppColors.slate600,
                         modifier = Modifier.weight(1f),
                     )
                     Text(
                         value.toString(),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = HomeSlate800,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.W700,
+                        color = AppColors.slate800,
                     )
                 }
             }
@@ -1083,30 +806,33 @@ private fun HomeCompositionCard(stats: AttendanceStatistics) {
     }
 }
 
-/** StatusBadge ui.dart: titik + label kapital 9sp, border tipis. */
+/** Badge status: titik + label kapital, warna token status. */
 @Composable
 private fun HomeStatusBadge(status: String) {
     val (label, color, background, border) = when (status) {
         "tepat_waktu", "hadir", "pulang" -> HomeBadgeColors(
-            statusLabel(status), HomeEmerald, HomeEmerald50, Color(0xFFA7F3D0),
+            statusLabel(status), AppColors.emerald, AppColors.emerald50,
+            AppColors.leaf200,
         )
         "terlambat" -> HomeBadgeColors(
-            "Telat", HomeAmber, HomeAmber50, Color(0xFFFDE68A),
+            "Telat", AppColors.amber, AppColors.amber50, Color(0xFFE6D3A8),
         )
         "izin" -> HomeBadgeColors(
-            "Izin", HomeSky, HomeSky50, Color(0xFFBAE6FD),
+            "Izin", AppColors.sky, AppColors.sky50, AppColors.brand200,
         )
         "sakit" -> HomeBadgeColors(
-            "Sakit", HomeViolet, HomeViolet50, Color(0xFFDDD6FE),
+            "Sakit", AppColors.violet, AppColors.violet50, Color(0xFFCFC0F5),
         )
         "alfa" -> HomeBadgeColors(
-            "Alpha", HomeRose, HomeRose50, Color(0xFFFECDD3),
+            "Alpha", AppColors.rose, AppColors.rose50, Color(0xFFEFC5C2),
         )
         "perlu_verifikasi" -> HomeBadgeColors(
-            statusLabel(status), HomeAmber, HomeAmber50, Color(0xFFFDE68A),
+            statusLabel(status), AppColors.amber, AppColors.amber50,
+            Color(0xFFE6D3A8),
         )
         else -> HomeBadgeColors(
-            statusLabel(status), HomeSlate500, HomeSlate100, HomeSlate200,
+            statusLabel(status), AppColors.slate500, AppColors.slate100,
+            AppColors.slate200,
         )
     }
     Row(
@@ -1127,7 +853,7 @@ private fun HomeStatusBadge(status: String) {
         Text(
             label.uppercase(),
             fontSize = 9.sp,
-            fontWeight = FontWeight.ExtraBold,
+            fontWeight = FontWeight.W800,
             letterSpacing = 0.4.sp,
             color = color,
         )
@@ -1140,125 +866,3 @@ private data class HomeBadgeColors(
     val background: Color,
     val border: Color,
 )
-
-/** AppCard referensi: putih radius 18 border slate200, padding 20. */
-@Composable
-private fun HomeCard(content: @Composable () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .shadow(
-                elevation = 5.dp,
-                shape = RoundedCornerShape(18.dp),
-                ambientColor = Color(0x0F0B2E59),
-                spotColor = Color(0x0F0B2E59),
-            )
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color.White)
-            .border(1.dp, HomeSlate200.copy(alpha = 0.8f), RoundedCornerShape(18.dp))
-            .padding(20.dp),
-    ) {
-        content()
-    }
-}
-
-/** SectionTitle ui.dart: judul 16 w800 + deskripsi 11,5 + aksi kanan. */
-@Composable
-private fun HomeSectionTitle(
-    title: String,
-    description: String? = null,
-    action: (@Composable () -> Unit)? = null,
-) {
-    Row(
-        modifier = Modifier.padding(bottom = 16.dp),
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                title,
-                fontSize = 16.sp,
-                letterSpacing = (-0.2).sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = HomeSlate900,
-            )
-            if (description != null) {
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    description,
-                    fontSize = 11.5.sp,
-                    lineHeight = 17.sp,
-                    color = HomeSlate500,
-                )
-            }
-        }
-        if (action != null) {
-            Spacer(Modifier.width(12.dp))
-            action()
-        }
-    }
-}
-
-/** EmptyState ui.dart: kotak ikon brand50 50 + judul + deskripsi. */
-@Composable
-private fun HomeEmptyState(
-    icon: ImageVector,
-    title: String,
-    description: String? = null,
-    action: (@Composable () -> Unit)? = null,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 30.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(50.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .background(HomeBrand50),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = HomeBrand700,
-                modifier = Modifier.size(25.dp),
-            )
-        }
-        Spacer(Modifier.height(12.dp))
-        Text(
-            title,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.ExtraBold,
-            color = HomeSlate800,
-            textAlign = TextAlign.Center,
-        )
-        if (description != null) {
-            Spacer(Modifier.height(4.dp))
-            Text(
-                description,
-                fontSize = 12.sp,
-                lineHeight = 18.sp,
-                color = HomeSlate500,
-                textAlign = TextAlign.Center,
-            )
-        }
-        if (action != null) {
-            Spacer(Modifier.height(18.dp))
-            action()
-        }
-    }
-}
-
-/** AppSkeleton ui.dart: blok slate100. */
-@Composable
-private fun HomeSkeleton(heightDp: Int, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(heightDp.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(HomeSlate100),
-    )
-}

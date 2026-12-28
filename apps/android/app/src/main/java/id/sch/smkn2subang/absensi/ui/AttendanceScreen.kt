@@ -17,8 +17,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,7 +48,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -62,10 +64,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -93,36 +97,12 @@ import java.time.Instant
 import java.util.Locale
 import kotlinx.coroutines.launch
 
-// Palet persis core/theme.dart referensi Flutter.
-private val AttBrand50 = Color(0xFFEEF7FF)
-private val AttBrand600 = Color(0xFF1473E6)
-private val AttBrand700 = Color(0xFF0E5BBD)
-private val AttBrand900 = Color(0xFF0B2E59)
-private val AttLeaf300 = Color(0xFF84D7A1)
-private val AttLeaf400 = Color(0xFF4CBD78)
-private val AttLeaf500 = Color(0xFF27A35A)
-private val AttLeaf600 = Color(0xFF178447)
-private val AttSlate50 = Color(0xFFF8FAFC)
-private val AttSlate200 = Color(0xFFE2E8F0)
-private val AttSlate300 = Color(0xFFCBD5E1)
-private val AttSlate400 = Color(0xFF94A3B8)
-private val AttSlate500 = Color(0xFF64748B)
-private val AttSlate600 = Color(0xFF475569)
-private val AttSlate700 = Color(0xFF334155)
-private val AttSlate800 = Color(0xFF1E293B)
-private val AttSlate900 = Color(0xFF0F172A)
-private val AttEmeraldDark = Color(0xFF047857)
-private val AttEmerald50 = Color(0xFFECFDF5)
-private val AttAmberDark = Color(0xFFB45309)
-private val AttAmber50 = Color(0xFFFFFBEB)
-private val AttRoseDark = Color(0xFFBE123C)
-private val AttRose50 = Color(0xFFFFF1F2)
-
 /**
- * Alur absensi satu layar meniru absen_screen.dart: kepala dengan tombol
- * kembali + langkah Lokasi/Foto/Kirim, kartu lokasi berpratinjau gradien,
- * kartu kamera, lalu kartu kirim/sukses. Status akhir selalu keputusan
- * server; logika GPS/kamera/kirim tidak berubah.
+ * Alur absensi satu layar: kepala dengan tombol kembali + indikator
+ * langkah GPS/Selfie/Kirim, area kamera gelap berpanduan wajah oval
+ * putus-putus, kartu lokasi berpratinjau gradien, kartu kirim/sukses.
+ * Status akhir selalu keputusan server; logika GPS/kamera/kirim tidak
+ * berubah. Warna memakai token [AppColors].
  */
 @Composable
 fun AttendanceScreen(
@@ -279,23 +259,19 @@ fun AttendanceScreen(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     if (type == "pulang") "Absen Pulang" else "Absen Masuk",
-                    fontSize = 25.sp,
-                    lineHeight = 29.sp,
-                    letterSpacing = (-0.7).sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = AttSlate900,
+                    style = MaterialTheme.typography.headlineSmall,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     "Verifikasi lokasi dan foto selfie kamu",
                     fontSize = 13.sp,
-                    color = AttSlate500,
+                    color = AppColors.slate500,
                 )
             }
         }
         Spacer(Modifier.height(18.dp))
-        AttStepper(
-            langkah = when {
+        StepIndicator(
+            currentStep = when {
                 successMessage != null -> 4
                 fix != null && selfieFile != null -> 3
                 fix != null -> 2
@@ -326,20 +302,20 @@ fun AttendanceScreen(
         }
 
         // --- Langkah 1: lokasi ---
-        AttCard(padding = 0) {
+        AppCard(padding = PaddingValues(0.dp)) {
             AttLocationPreview(
                 dalamRadius = dalamRadius,
                 nama = locationSettings?.schoolName ?: "Lokasi sekolah",
             )
-            Column(modifier = Modifier.padding(18.dp)) {
+            Column(modifier = Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             "STATUS LOKASI",
                             fontSize = 9.sp,
-                            fontWeight = FontWeight.ExtraBold,
+                            fontWeight = FontWeight.W800,
                             letterSpacing = 0.6.sp,
-                            color = AttSlate400,
+                            color = AppColors.slate400,
                         )
                         Spacer(Modifier.height(3.dp))
                         Text(
@@ -352,8 +328,13 @@ fun AttendanceScreen(
                                 else -> "Lokasi belum siap"
                             },
                             fontSize = 17.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = AttSlate900,
+                            fontWeight = FontWeight.W800,
+                            color = when {
+                                dalamRadius -> AppColors.emerald
+                                fix != null && previewDistance != null ->
+                                    AppColors.amber
+                                else -> AppColors.slate900
+                            },
                         )
                     }
                     AttIconButton(
@@ -373,7 +354,7 @@ fun AttendanceScreen(
                                 "memeriksa posisi saat absensi.",
                             fontSize = 12.sp,
                             lineHeight = 18.sp,
-                            color = AttSlate500,
+                            color = AppColors.slate500,
                         )
                         Spacer(Modifier.height(14.dp))
                         AttPrimaryButton(
@@ -389,41 +370,39 @@ fun AttendanceScreen(
                             )
                         ) {
                             Spacer(Modifier.height(8.dp))
-                            AttOutlinedButton(
+                            SecondaryButton(
                                 text = "Buka Pengaturan Aplikasi",
                                 onClick = { openAppSettings(context) },
+                                modifier = Modifier.fillMaxWidth(),
                             )
                         }
                     }
                     else -> {
                         val current = fix
                         if (locationError != null) {
-                            AttInfoNote(
+                            InfoNote(
                                 icon = Icons.Rounded.WarningAmber,
                                 text = locationError!!,
-                                color = AttRoseDark,
-                                background = AttRose50,
+                                color = AppColors.roseDark,
+                                background = AppColors.rose50,
                             )
                             Spacer(Modifier.height(8.dp))
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            AttFieldValue(
-                                label = "Jarak ke titik absen",
-                                value = previewDistance?.let {
-                                    attDistanceLabel(it)
-                                } ?: "—",
-                                modifier = Modifier.weight(1f),
-                            )
-                            AttFieldValue(
-                                label = "Akurasi GPS",
-                                value = current?.let {
-                                    "±${it.accuracyMeters.toInt()} m"
-                                } ?: "—",
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
+                        AttSummaryRow(
+                            "Jarak dari sekolah",
+                            previewDistance?.let {
+                                attDistanceLabel(it)
+                            } ?: "—",
+                        )
+                        AttSummaryRow(
+                            "Akurasi GPS",
+                            current?.let {
+                                "±${it.accuracyMeters.toInt()} m"
+                            } ?: "—",
+                            last = true,
+                        )
                         Spacer(Modifier.height(8.dp))
-                        AttFieldValue(
+                        FieldValue(
                             label = "Koordinat perangkat",
                             value = current?.let {
                                 String.format(
@@ -435,7 +414,7 @@ fun AttendanceScreen(
                             } ?: "—",
                         )
                         Spacer(Modifier.height(8.dp))
-                        AttFieldValue(
+                        FieldValue(
                             label = "Titik absen",
                             value = if (schoolLatitude != null &&
                                 schoolLongitude != null
@@ -453,14 +432,14 @@ fun AttendanceScreen(
                         locationSettings?.let { point ->
                             Spacer(Modifier.height(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                AttFieldValue(
+                                FieldValue(
                                     label = "Jam masuk",
                                     value = "${timeLabel(point.checkInOpensAt)} – " +
                                         "tepat waktu s.d. " +
                                         timeLabel(point.onTimeUntil),
                                     modifier = Modifier.weight(1f),
                                 )
-                                AttFieldValue(
+                                FieldValue(
                                     label = "Jam pulang",
                                     value = "dibuka ${timeLabel(point.checkOutOpensAt)}",
                                     modifier = Modifier.weight(1f),
@@ -478,7 +457,7 @@ fun AttendanceScreen(
                                         ""
                                     },
                                 fontSize = 11.sp,
-                                color = AttSlate400,
+                                color = AppColors.slate400,
                             )
                             Spacer(Modifier.height(10.dp))
                             Box(
@@ -486,7 +465,7 @@ fun AttendanceScreen(
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(12.dp))
                                     .background(
-                                        if (dalamRadius) AttEmerald50 else AttAmber50,
+                                        if (dalamRadius) AppColors.emerald50 else AppColors.amber50,
                                     )
                                     .padding(horizontal = 12.dp, vertical = 10.dp),
                             ) {
@@ -507,9 +486,9 @@ fun AttendanceScreen(
                                     lineHeight = 16.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = if (dalamRadius) {
-                                        AttEmeraldDark
+                                        AppColors.emeraldDark
                                     } else {
-                                        AttAmberDark
+                                        AppColors.amberDark
                                     },
                                 )
                             }
@@ -537,7 +516,7 @@ fun AttendanceScreen(
                                     Icon(
                                         Icons.Outlined.Map,
                                         contentDescription = null,
-                                        tint = AttSlate600,
+                                        tint = AppColors.slate600,
                                         modifier = Modifier.size(16.dp),
                                     )
                                     Spacer(Modifier.width(6.dp))
@@ -545,7 +524,7 @@ fun AttendanceScreen(
                                         "Lihat di peta",
                                         fontSize = 12.5.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = AttSlate600,
+                                        color = AppColors.slate600,
                                     )
                                 }
                                 TextButton(
@@ -595,7 +574,7 @@ fun AttendanceScreen(
                                     Icon(
                                         Icons.Rounded.ContentCopy,
                                         contentDescription = null,
-                                        tint = AttSlate600,
+                                        tint = AppColors.slate600,
                                         modifier = Modifier.size(16.dp),
                                     )
                                     Spacer(Modifier.width(6.dp))
@@ -603,7 +582,7 @@ fun AttendanceScreen(
                                         "Salin info lokasi",
                                         fontSize = 12.5.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = AttSlate600,
+                                        color = AppColors.slate600,
                                     )
                                 }
                             }
@@ -612,16 +591,16 @@ fun AttendanceScreen(
                                 Spacer(Modifier.height(10.dp))
                             }
                             if (current.accuracyMeters > 100f) {
-                                AttInfoNote(
+                                InfoNote(
                                     icon = Icons.Rounded.WarningAmber,
                                     text = "Akurasi terlalu rendah, server akan menolak. " +
                                         "Pindah ke area terbuka lalu perbarui lokasi.",
-                                    color = AttRoseDark,
-                                    background = AttRose50,
+                                    color = AppColors.roseDark,
+                                    background = AppColors.rose50,
                                 )
                                 Spacer(Modifier.height(10.dp))
                             } else if (current.accuracyMeters > 50f) {
-                                AttInfoNote(
+                                InfoNote(
                                     icon = Icons.Rounded.WarningAmber,
                                     text = "Akurasi GPS rendah " +
                                         "(±${current.accuracyMeters.toInt()} m). " +
@@ -629,8 +608,8 @@ fun AttendanceScreen(
                                         "akurasi tinggi, lalu segarkan lokasi. " +
                                         "Absensi mungkin ditandai perlu " +
                                         "verifikasi guru.",
-                                    color = AttAmberDark,
-                                    background = AttAmber50,
+                                    color = AppColors.amberDark,
+                                    background = AppColors.amber50,
                                 )
                                 Spacer(Modifier.height(4.dp))
                                 TextButton(
@@ -639,7 +618,7 @@ fun AttendanceScreen(
                                     Icon(
                                         Icons.Outlined.Tune,
                                         contentDescription = null,
-                                        tint = AttSlate600,
+                                        tint = AppColors.slate600,
                                         modifier = Modifier.size(16.dp),
                                     )
                                     Spacer(Modifier.width(6.dp))
@@ -647,18 +626,18 @@ fun AttendanceScreen(
                                         "Buka pengaturan izin lokasi",
                                         fontSize = 12.5.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = AttSlate600,
+                                        color = AppColors.slate600,
                                     )
                                 }
                                 Spacer(Modifier.height(6.dp))
                             }
                             if (current.isMock) {
-                                AttInfoNote(
+                                InfoNote(
                                     icon = Icons.Rounded.WarningAmber,
                                     text = "Terdeteksi indikator lokasi palsu. Absensi akan " +
                                         "ditandai untuk verifikasi guru.",
-                                    color = AttRoseDark,
-                                    background = AttRose50,
+                                    color = AppColors.roseDark,
+                                    background = AppColors.rose50,
                                 )
                                 Spacer(Modifier.height(10.dp))
                             }
@@ -678,15 +657,16 @@ fun AttendanceScreen(
                         )
                         if (!locationProvider.isLocationEnabled()) {
                             Spacer(Modifier.height(10.dp))
-                            AttInfoNote(
+                            InfoNote(
                                 icon = Icons.Rounded.WarningAmber,
                                 text = "GPS/layanan lokasi perangkat sedang mati.",
-                                color = AttRoseDark,
-                                background = AttRose50,
+                                color = AppColors.roseDark,
+                                background = AppColors.rose50,
                             )
                             Spacer(Modifier.height(8.dp))
-                            AttOutlinedButton(
+                            SecondaryButton(
                                 text = "Buka Pengaturan Lokasi",
+                                modifier = Modifier.fillMaxWidth(),
                                 onClick = {
                                     context.startActivity(
                                         Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS),
@@ -699,52 +679,63 @@ fun AttendanceScreen(
             }
         }
         Spacer(Modifier.height(14.dp))
-        AttInfoNote(
+        InfoNote(
             icon = Icons.Outlined.Shield,
             text = "Lokasi hanya dipakai untuk memverifikasi jarak ke sekolah " +
                 "saat absen. Pastikan GPS aktif dan izin lokasi diberikan.",
-            color = AttBrand700,
-            background = AttBrand50,
+            color = AppColors.brand700,
+            background = AppColors.brand50,
         )
         Spacer(Modifier.height(16.dp))
 
         // --- Langkah 2: selfie ---
-        AttCard(padding = 18) {
-            AttSectionTitle(
+        AppCard(padding = PaddingValues(18.dp)) {
+            SectionTitle(
                 title = "Foto Selfie",
                 description = "Posisikan wajah di dalam lingkaran, lalu ambil foto.",
             )
             if (!cameraGranted) {
+                // Area kamera gelap sesuai desain: latar #25364A radius 24
+                // berisi panduan wajah oval putus-putus.
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFF020617))
-                        .padding(horizontal = 24.dp, vertical = 32.dp),
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(AppColors.cameraPlaceholder)
+                        .padding(horizontal = 24.dp, vertical = 28.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            Icons.Outlined.NoPhotography,
-                            contentDescription = null,
-                            tint = Color(0xFFFDA4AF),
-                            modifier = Modifier.size(40.dp),
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        Text(
-                            "Kamera belum diizinkan",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color.White,
-                        )
-                        Spacer(Modifier.height(6.dp))
+                        Box(
+                            modifier = Modifier.size(width = 200.dp, height = 264.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            AttFaceGuide(Modifier.fillMaxSize())
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(
+                                    Icons.Outlined.NoPhotography,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(40.dp),
+                                )
+                                Spacer(Modifier.height(10.dp))
+                                Text(
+                                    "Kamera belum diizinkan",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.W700,
+                                    color = Color.White,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(16.dp))
                         Text(
                             "Aplikasi membutuhkan izin kamera untuk selfie " +
                                 "langsung sebagai bukti kehadiran. Foto tidak " +
                                 "disimpan ke galeri.",
-                            fontSize = 11.sp,
-                            lineHeight = 17.sp,
-                            color = AttSlate300,
+                            fontSize = 12.sp,
+                            lineHeight = 18.sp,
+                            color = AppColors.onInkMuted,
                             textAlign = TextAlign.Center,
                         )
                     }
@@ -763,9 +754,10 @@ fun AttendanceScreen(
                     )
                 ) {
                     Spacer(Modifier.height(8.dp))
-                    AttOutlinedButton(
+                    SecondaryButton(
                         text = "Buka Pengaturan Aplikasi",
                         onClick = { openAppSettings(context) },
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             } else {
@@ -778,6 +770,22 @@ fun AttendanceScreen(
                             submitError = null
                         },
                     )
+                    if (selfieFile == null) {
+                        // Panduan wajah oval putus-putus di atas pratinjau.
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .fillMaxWidth()
+                                .aspectRatio(3f / 4f),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            AttFaceGuide(
+                                Modifier
+                                    .fillMaxWidth(0.55f)
+                                    .aspectRatio(3f / 4f),
+                            )
+                        }
+                    }
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopStart)
@@ -789,18 +797,18 @@ fun AttendanceScreen(
                         Text(
                             "Kamera depan",
                             fontSize = 9.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = FontWeight.W600,
                             color = Color.White,
                         )
                     }
                 }
                 if (selfieFile != null) {
                     Spacer(Modifier.height(12.dp))
-                    AttInfoNote(
+                    InfoNote(
                         icon = Icons.Outlined.CheckCircle,
                         text = "Foto siap dikirim. Pastikan wajah terlihat jelas.",
-                        color = AttEmeraldDark,
-                        background = AttEmerald50,
+                        color = AppColors.emeraldDark,
+                        background = AppColors.emerald50,
                     )
                 }
             }
@@ -810,13 +818,13 @@ fun AttendanceScreen(
         // --- Langkah 3: kirim / sukses ---
         val success = successMessage
         if (success != null) {
-            AttCard(padding = 0) {
+            AppCard(padding = PaddingValues(0.dp)) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
                             Brush.linearGradient(
-                                listOf(AttLeaf600, AttLeaf500),
+                                listOf(AppColors.leaf700, AppColors.leaf500),
                             ),
                         )
                         .padding(vertical = 38.dp, horizontal = 20.dp),
@@ -860,7 +868,7 @@ fun AttendanceScreen(
                         success,
                         fontSize = 12.sp,
                         lineHeight = 18.sp,
-                        color = AttSlate500,
+                        color = AppColors.slate500,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -872,16 +880,16 @@ fun AttendanceScreen(
                 }
             }
         } else {
-            AttCard(padding = 18) {
-                AttSectionTitle(
+            AppCard(padding = PaddingValues(18.dp)) {
+                SectionTitle(
                     title = "Kirim Absen",
                     description = "Periksa ringkasan sebelum mengirim.",
                 )
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(AttSlate50)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(AppColors.slate50)
                         .padding(14.dp),
                 ) {
                     AttSummaryRow(
@@ -923,18 +931,18 @@ fun AttendanceScreen(
                     Text(
                         "Ambil lokasi dan selfie dulu sebelum mengirim.",
                         fontSize = 11.sp,
-                        color = AttSlate500,
+                        color = AppColors.slate500,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
             Spacer(Modifier.height(16.dp))
-            AttOutlinedButton(
+            SecondaryButton(
                 text = "Kembali",
-                enabled = !submitting,
-                height = 46,
                 onClick = onBack,
+                enabled = !submitting,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }
@@ -948,70 +956,27 @@ private fun attDistanceLabel(meters: Double): String =
         "${meters.toInt()} m"
     }
 
-/** Langkah Lokasi/Foto/Kirim absen_screen.dart: lingkaran 27 + garis. */
+/** Panduan wajah oval putus-putus di atas area kamera selfie. */
 @Composable
-private fun AttStepper(langkah: Int) {
-    val labels = listOf("Lokasi", "Foto", "Kirim")
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        labels.forEachIndexed { index, label ->
-            val nomor = index + 1
-            val selesai = langkah > nomor
-            val aktif = langkah == nomor
-            if (index > 0) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 6.dp)
-                        .height(1.dp)
-                        .background(if (selesai) AttLeaf400 else AttSlate200),
-                )
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(27.dp)
-                        .clip(CircleShape)
-                        .background(
-                            when {
-                                selesai -> AttLeaf500
-                                aktif -> AttBrand900
-                                else -> AttSlate200
-                            },
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (selesai) {
-                        Icon(
-                            Icons.Rounded.Check,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(14.dp),
-                        )
-                    } else {
-                        Text(
-                            nomor.toString(),
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = if (aktif) Color.White else AttSlate500,
-                        )
-                    }
-                }
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    label,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (aktif) AttBrand900 else AttSlate400,
-                )
-            }
-        }
+private fun AttFaceGuide(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val stroke = 2.dp.toPx()
+        val inset = stroke / 2
+        val guideWidth = size.width - stroke
+        val guideHeight = size.height - stroke
+        drawOval(
+            color = Color.White.copy(alpha = 0.9f),
+            topLeft = Offset(inset, inset),
+            size = Size(guideWidth, guideHeight),
+            style = Stroke(
+                width = stroke,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(16f, 12f)),
+            ),
+        )
     }
 }
 
-/** Pratinjau lokasi: gradien brand900→brand600, grid, pin, chip nama. */
+/** Pratinjau lokasi: gradien tinta→aksen, grid, pin, chip nama. */
 @Composable
 private fun AttLocationPreview(dalamRadius: Boolean, nama: String) {
     Box(
@@ -1019,7 +984,7 @@ private fun AttLocationPreview(dalamRadius: Boolean, nama: String) {
             .fillMaxWidth()
             .height(176.dp)
             .background(
-                Brush.linearGradient(listOf(AttBrand900, AttBrand600)),
+                Brush.linearGradient(listOf(AppColors.brand950, AppColors.brand600)),
             ),
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
@@ -1052,7 +1017,7 @@ private fun AttLocationPreview(dalamRadius: Boolean, nama: String) {
                 .clip(CircleShape)
                 .background(
                     if (dalamRadius) {
-                        AttLeaf400.copy(alpha = 0.15f)
+                        AppColors.leaf400.copy(alpha = 0.15f)
                     } else {
                         Color.White.copy(alpha = 0.1f)
                     },
@@ -1060,7 +1025,7 @@ private fun AttLocationPreview(dalamRadius: Boolean, nama: String) {
                 .border(
                     2.dp,
                     if (dalamRadius) {
-                        AttLeaf300.copy(alpha = 0.7f)
+                        AppColors.leaf300.copy(alpha = 0.7f)
                     } else {
                         Color.White.copy(alpha = 0.3f)
                     },
@@ -1074,7 +1039,7 @@ private fun AttLocationPreview(dalamRadius: Boolean, nama: String) {
                     .clip(CircleShape)
                     .background(
                         if (dalamRadius) {
-                            AttLeaf500
+                            AppColors.leaf500
                         } else {
                             Color.White.copy(alpha = 0.2f)
                         },
@@ -1107,137 +1072,29 @@ private fun AttLocationPreview(dalamRadius: Boolean, nama: String) {
     }
 }
 
-/** AppCard referensi: putih radius 18 border slate200 tipis, clip isi. */
-@Composable
-private fun AttCard(padding: Int, content: @Composable () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .shadow(
-                elevation = 5.dp,
-                shape = RoundedCornerShape(18.dp),
-                ambientColor = Color(0x0F0B2E59),
-                spotColor = Color(0x0F0B2E59),
-            )
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color.White)
-            .border(1.dp, AttSlate200.copy(alpha = 0.8f), RoundedCornerShape(18.dp))
-            .padding(padding.dp),
-    ) {
-        content()
-    }
-}
-
-@Composable
-private fun AttSectionTitle(title: String, description: String? = null) {
-    Column(modifier = Modifier.padding(bottom = 16.dp)) {
-        Text(
-            title,
-            fontSize = 16.sp,
-            letterSpacing = (-0.2).sp,
-            fontWeight = FontWeight.ExtraBold,
-            color = AttSlate900,
-        )
-        if (description != null) {
-            Spacer(Modifier.height(2.dp))
-            Text(
-                description,
-                fontSize = 11.5.sp,
-                lineHeight = 17.sp,
-                color = AttSlate500,
-            )
-        }
-    }
-}
-
-/** FieldValue ui.dart: kotak slate50 radius 14, label kapital, nilai. */
-@Composable
-private fun AttFieldValue(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(AttSlate50)
-            .padding(12.dp),
-    ) {
-        Text(
-            label.uppercase(),
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 0.4.sp,
-            color = AttSlate400,
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            value,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
-            color = AttSlate800,
-        )
-    }
-}
-
-/** InfoNote ui.dart: ikon + teks di kotak berwarna radius 16. */
-@Composable
-private fun AttInfoNote(
-    icon: ImageVector,
-    text: String,
-    color: Color,
-    background: Color,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(background)
-            .border(1.dp, color.copy(alpha = 0.14f), RoundedCornerShape(16.dp))
-            .padding(14.dp),
-    ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = color,
-            modifier = Modifier.size(18.dp),
-        )
-        Spacer(Modifier.width(10.dp))
-        Text(
-            text,
-            fontSize = 12.sp,
-            lineHeight = 19.sp,
-            fontWeight = FontWeight.Medium,
-            color = color,
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-/** Baris ringkas review referensi. */
+/** Baris ringkas gaya mockup: label slate500 + nilai tinta tebal. */
 @Composable
 private fun AttSummaryRow(label: String, value: String, last: Boolean = false) {
     Row(
-        modifier = Modifier.padding(bottom = if (last) 0.dp else 9.dp),
+        modifier = Modifier.padding(bottom = if (last) 0.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             label,
-            fontSize = 11.sp,
-            color = AttSlate500,
+            fontSize = 14.sp,
+            color = AppColors.slate500,
             modifier = Modifier.weight(1f),
         )
         Text(
             value,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            color = AttSlate800,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.W700,
+            color = AppColors.slate900,
         )
     }
 }
 
-/** Tombol ikon kotak putih 40 border slate200 radius 12. */
+/** Tombol ikon kotak putih 40 border `#E3E8EF` radius 12. */
 @Composable
 private fun AttIconButton(
     icon: ImageVector,
@@ -1250,13 +1107,13 @@ private fun AttIconButton(
             .size(40.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(Color.White)
-            .border(1.dp, AttSlate200, RoundedCornerShape(12.dp))
+            .border(1.dp, AppColors.line, RoundedCornerShape(12.dp))
             .clickable(enabled = enabled && !loading) { onClick() },
         contentAlignment = Alignment.Center,
     ) {
         if (loading) {
             CircularProgressIndicator(
-                color = AttBrand700,
+                color = AppColors.brand600,
                 strokeWidth = 2.dp,
                 modifier = Modifier.size(18.dp),
             )
@@ -1264,14 +1121,14 @@ private fun AttIconButton(
             Icon(
                 icon,
                 contentDescription = null,
-                tint = if (enabled) AttSlate500 else AttSlate300,
+                tint = if (enabled) AppColors.slate600 else AppColors.slate300,
                 modifier = Modifier.size(18.dp),
             )
         }
     }
 }
 
-/** FilledButton referensi setinggi 48, radius 10, brand900. */
+/** Tombol utama sesuai desain: aksen `#0A62BD`, radius 14, tinggi 52. */
 @Composable
 private fun AttPrimaryButton(
     text: String,
@@ -1283,16 +1140,18 @@ private fun AttPrimaryButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = AttBrand900,
+            containerColor = AppColors.brand600,
             contentColor = Color.White,
-            disabledContainerColor = AttSlate200,
-            disabledContentColor = AttSlate400,
+            disabledContainerColor = AppColors.slate200,
+            disabledContentColor = AppColors.slate400,
         ),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 11.dp),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp),
+            .height(52.dp),
     ) {
         if (loading) {
             CircularProgressIndicator(
@@ -1305,35 +1164,11 @@ private fun AttPrimaryButton(
             Icon(
                 icon,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(20.dp),
             )
-            Spacer(Modifier.width(7.dp))
+            Spacer(Modifier.width(8.dp))
         }
-        Text(text, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-private fun AttOutlinedButton(
-    text: String,
-    onClick: () -> Unit,
-    enabled: Boolean = true,
-    height: Int = 46,
-) {
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        shape = RoundedCornerShape(10.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(height.dp),
-    ) {
-        Text(
-            text,
-            fontSize = 12.5.sp,
-            fontWeight = FontWeight.Bold,
-            color = AttSlate700,
-        )
+        Text(text, fontSize = 15.sp, fontWeight = FontWeight.W700)
     }
 }
 

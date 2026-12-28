@@ -94,9 +94,14 @@ async function apiJson(path, init = {}) {
 function statusLabel(status) {
   return {
     tepat_waktu: "Tepat waktu",
+    hadir: "Hadir",
     terlambat: "Terlambat",
     pulang: "Pulang",
     perlu_verifikasi: "Perlu verifikasi",
+    izin: "Izin",
+    sakit: "Sakit",
+    alfa: "Alfa",
+    belum_absen: "Belum absen",
   }[status] ?? status;
 }
 

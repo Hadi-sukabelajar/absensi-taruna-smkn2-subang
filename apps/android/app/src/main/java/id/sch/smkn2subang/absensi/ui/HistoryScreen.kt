@@ -1,6 +1,7 @@
 package id.sch.smkn2subang.absensi.ui
 
 import android.net.Uri
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -31,7 +33,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -39,6 +40,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -77,36 +79,6 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-// Palet persis core/theme.dart referensi Flutter.
-private val HistBrand50 = Color(0xFFEEF7FF)
-private val HistBrand500 = Color(0xFF2B91F7)
-private val HistBrand700 = Color(0xFF0E5BBD)
-private val HistBrand900 = Color(0xFF0B2E59)
-private val HistSlate50 = Color(0xFFF8FAFC)
-private val HistSlate100 = Color(0xFFF1F5F9)
-private val HistSlate200 = Color(0xFFE2E8F0)
-private val HistSlate300 = Color(0xFFCBD5E1)
-private val HistSlate400 = Color(0xFF94A3B8)
-private val HistSlate500 = Color(0xFF64748B)
-private val HistSlate600 = Color(0xFF475569)
-private val HistSlate800 = Color(0xFF1E293B)
-private val HistSlate900 = Color(0xFF0F172A)
-private val HistEmerald = Color(0xFF10B981)
-private val HistEmeraldDark = Color(0xFF047857)
-private val HistEmerald50 = Color(0xFFECFDF5)
-private val HistAmber = Color(0xFFF59E0B)
-private val HistAmberDark = Color(0xFFB45309)
-private val HistAmber50 = Color(0xFFFFFBEB)
-private val HistSky = Color(0xFF0EA5E9)
-private val HistSkyDark = Color(0xFF0369A1)
-private val HistSky50 = Color(0xFFF0F9FF)
-private val HistViolet = Color(0xFF8B5CF6)
-private val HistVioletDark = Color(0xFF6D28D9)
-private val HistViolet50 = Color(0xFFF5F3FF)
-private val HistRose = Color(0xFFF43F5E)
-private val HistRoseDark = Color(0xFFBE123C)
-private val HistRose50 = Color(0xFFFFF1F2)
 
 /**
  * Riwayat presensi meniru riwayat_screen.dart: kepala + Unduh PDF, kartu
@@ -240,65 +212,30 @@ fun HistoryScreen(
             .verticalScroll(rememberScrollState())
             .padding(start = 16.dp, top = 18.dp, end = 16.dp, bottom = 28.dp),
     ) {
-        // --- Kepala halaman + Unduh PDF ---
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    "Riwayat Presensi",
-                    fontSize = 25.sp,
-                    lineHeight = 29.sp,
-                    letterSpacing = (-0.7).sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = HistSlate900,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    "Kalender dan rekap kehadiran bulananmu.",
-                    fontSize = 13.sp,
-                    lineHeight = 19.sp,
-                    color = HistSlate500,
-                )
-            }
-            Spacer(Modifier.width(12.dp))
-            OutlinedButton(
-                onClick = { unduhPdf() },
-                enabled = !makingPdf && records.isNotEmpty(),
-                shape = RoundedCornerShape(10.dp),
-                modifier = Modifier.height(42.dp),
-            ) {
-                if (makingPdf) {
-                    CircularProgressIndicator(
-                        color = HistBrand700,
-                        strokeWidth = 2.dp,
-                        modifier = Modifier.size(15.dp),
-                    )
-                } else {
-                    Icon(
-                        Icons.Rounded.Download,
-                        contentDescription = null,
-                        tint = HistSlate600,
-                        modifier = Modifier.size(17.dp),
-                    )
-                }
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    if (makingPdf) "Mengunduh…" else "Unduh PDF",
-                    fontSize = 12.5.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = HistSlate600,
-                )
-            }
-        }
+        // --- Kepala halaman ---
+        ScreenHeader(
+            title = "Riwayat",
+            subtitle = "Kalender dan rekap kehadiran bulananmu.",
+        )
         Spacer(Modifier.height(20.dp))
 
-        ChoiceChips(
-            options = listOf("Bulan ini", "30 hari terakhir"),
-            selected = rangeLabel,
-            onSelect = { rangeLabel = it },
-        )
+        // --- Baris filter di atas daftar ---
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ChoiceChips(
+                options = listOf("Bulan ini", "30 hari terakhir"),
+                selected = rangeLabel,
+                onSelect = { rangeLabel = it },
+                modifier = Modifier.weight(1f),
+            )
+            HistStatusFilter(
+                selected = statusFilter,
+                onSelect = { statusFilter = it },
+            )
+        }
         Spacer(Modifier.height(16.dp))
 
         when {
@@ -316,27 +253,11 @@ fun HistoryScreen(
                         title = "Gagal memuat riwayat",
                         description = errorMessage,
                     ) {
-                        Button(
+                        AppButton(
+                            text = "Coba lagi",
                             onClick = { load() },
-                            shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = HistBrand900,
-                                contentColor = Color.White,
-                            ),
-                            modifier = Modifier.height(42.dp),
-                        ) {
-                            Icon(
-                                Icons.Rounded.Refresh,
-                                contentDescription = null,
-                                modifier = Modifier.size(17.dp),
-                            )
-                            Spacer(Modifier.width(7.dp))
-                            Text(
-                                "Coba lagi",
-                                fontSize = 12.5.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
+                            icon = Icons.Rounded.Refresh,
+                        )
                     }
                 }
             }
@@ -362,13 +283,13 @@ fun HistoryScreen(
                                 textAlign = TextAlign.Center,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = HistSlate900,
+                                color = AppColors.slate900,
                             )
                             Spacer(Modifier.height(1.dp))
                             Text(
                                 "Periode presensi",
                                 fontSize = 9.sp,
-                                color = HistSlate400,
+                                color = AppColors.slate400,
                             )
                         }
                         statistics?.let { stats ->
@@ -379,35 +300,35 @@ fun HistoryScreen(
                             ) {
                                 HistBadge(
                                     "${stats.hadir} hadir",
-                                    HistEmeraldDark, HistEmerald50,
+                                    AppColors.emeraldDark, AppColors.emerald50,
                                 )
                                 HistBadge(
                                     "${stats.terlambat} telat",
-                                    HistAmberDark, HistAmber50,
+                                    AppColors.amberDark, AppColors.amber50,
                                 )
                                 HistBadge(
                                     "${stats.izin} izin",
-                                    HistSkyDark, HistSky50,
+                                    AppColors.skyDark, AppColors.sky50,
                                 )
                                 HistBadge(
                                     "${stats.sakit} sakit",
-                                    HistVioletDark, HistViolet50,
+                                    AppColors.violetDark, AppColors.violet50,
                                 )
                                 HistBadge(
                                     "${stats.alfa} alpha",
-                                    HistRoseDark, HistRose50,
+                                    AppColors.roseDark, AppColors.rose50,
                                 )
                                 HistBadge(
                                     "${stats.percentage.roundToInt()}%",
                                     if (stats.percentage >= 80) {
-                                        HistEmeraldDark
+                                        AppColors.emeraldDark
                                     } else {
-                                        HistAmberDark
+                                        AppColors.amberDark
                                     },
                                     if (stats.percentage >= 80) {
-                                        HistEmerald50
+                                        AppColors.emerald50
                                     } else {
-                                        HistAmber50
+                                        AppColors.amber50
                                     },
                                 )
                             }
@@ -426,14 +347,14 @@ fun HistoryScreen(
                                 HistBadge(
                                     "${persen.roundToInt()}%",
                                     if (persen >= 80) {
-                                        HistEmeraldDark
+                                        AppColors.emeraldDark
                                     } else {
-                                        HistAmberDark
+                                        AppColors.amberDark
                                     },
                                     if (persen >= 80) {
-                                        HistEmerald50
+                                        AppColors.emerald50
                                     } else {
-                                        HistAmber50
+                                        AppColors.amber50
                                     },
                                 )
                             }
@@ -450,36 +371,30 @@ fun HistoryScreen(
                         Modifier
                             .fillMaxWidth()
                             .height(1.dp)
-                            .background(HistSlate100),
+                            .background(AppColors.slate100),
                     )
                     Spacer(Modifier.height(12.dp))
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        HistLegend(HistEmerald, "Hadir")
-                        HistLegend(HistAmber, "Telat")
-                        HistLegend(HistSky, "Izin")
-                        HistLegend(HistViolet, "Sakit")
-                        HistLegend(HistRose, "Alpha")
-                        HistLegend(HistBrand500, "Hari ini", ring = true)
+                        HistLegend(AppColors.emerald, "Hadir")
+                        HistLegend(AppColors.amber, "Telat")
+                        HistLegend(AppColors.sky, "Izin")
+                        HistLegend(AppColors.violet, "Sakit")
+                        HistLegend(AppColors.rose, "Alpha")
+                        HistLegend(AppColors.brand500, "Hari ini", ring = true)
                     }
                 }
                 Spacer(Modifier.height(16.dp))
 
-                // --- Daftar absensi + filter status ---
-                HistCard {
-                    HistSectionTitle(
-                        title = "Daftar Absensi",
-                        description = "${filteredGrouped.size} catatan",
-                        action = {
-                            HistStatusFilter(
-                                selected = statusFilter,
-                                onSelect = { statusFilter = it },
-                            )
-                        },
-                    )
-                    if (filteredGrouped.isEmpty()) {
+                // --- Daftar absensi: satu kartu per hari ---
+                HistSectionTitle(
+                    title = "Daftar Absensi",
+                    description = "${filteredGrouped.size} catatan",
+                )
+                if (filteredGrouped.isEmpty()) {
+                    AppCard {
                         HistEmptyState(
                             icon = Icons.Outlined.CalendarMonth,
                             title = "Belum ada absensi",
@@ -489,16 +404,63 @@ fun HistoryScreen(
                                 "Tidak ada catatan dengan status tersebut."
                             },
                         )
-                    } else {
-                        filteredGrouped.forEachIndexed { index, (date, dayRecords) ->
-                            if (index > 0) Spacer(Modifier.height(8.dp))
-                            HistDayItem(
-                                date = date,
-                                dayRecords = dayRecords,
-                                onClick = { detailDate = date },
-                            )
-                        }
                     }
+                } else {
+                    filteredGrouped.forEachIndexed { index, (date, dayRecords) ->
+                        if (index > 0) Spacer(Modifier.height(12.dp))
+                        HistDayItem(
+                            date = date,
+                            dayRecords = dayRecords,
+                            onClick = { detailDate = date },
+                        )
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+
+                // --- Unduh rekap PDF (tombol putih tinggi 52) ---
+                OutlinedButton(
+                    onClick = { unduhPdf() },
+                    enabled = !makingPdf && records.isNotEmpty(),
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(
+                        1.dp,
+                        if (!makingPdf && records.isNotEmpty()) {
+                            AppColors.line
+                        } else {
+                            AppColors.slate100
+                        },
+                    ),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = Color.White,
+                        contentColor = AppColors.ink,
+                        disabledContainerColor = Color.White,
+                        disabledContentColor = AppColors.slate400,
+                    ),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 11.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                ) {
+                    if (makingPdf) {
+                        CircularProgressIndicator(
+                            color = AppColors.brand600,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    } else {
+                        Icon(
+                            Icons.Rounded.Download,
+                            contentDescription = null,
+                            tint = AppColors.ink,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        if (makingPdf) "Mengunduh…" else "Unduh rekap PDF",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.W700,
+                    )
                 }
                 Spacer(Modifier.height(16.dp))
 
@@ -540,23 +502,28 @@ fun HistoryScreen(
                 Spacer(Modifier.height(16.dp))
                 OutlinedButton(
                     onClick = { load() },
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, AppColors.line),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = Color.White,
+                        contentColor = AppColors.ink,
+                    ),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 11.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(42.dp),
+                        .height(52.dp),
                 ) {
                     Icon(
                         Icons.Rounded.Refresh,
                         contentDescription = null,
-                        tint = HistSlate600,
-                        modifier = Modifier.size(16.dp),
+                        tint = AppColors.ink,
+                        modifier = Modifier.size(18.dp),
                     )
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(
                         "Muat Ulang",
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = HistSlate600,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.W700,
                     )
                 }
             }
@@ -580,7 +547,7 @@ fun HistoryScreen(
                             .width(42.dp)
                             .height(4.dp)
                             .clip(RoundedCornerShape(99.dp))
-                            .background(HistSlate200),
+                            .background(AppColors.slate200),
                     )
                 }
             },
@@ -597,20 +564,20 @@ fun HistoryScreen(
                             "Detail Absensi",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            color = HistSlate900,
+                            color = AppColors.slate900,
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
                             formatDateLongId(date),
                             fontSize = 12.sp,
-                            color = HistSlate500,
+                            color = AppColors.slate500,
                         )
                     }
                     IconButton(onClick = { detailDate = null }) {
                         Icon(
                             Icons.Rounded.Close,
                             contentDescription = "Tutup",
-                            tint = HistSlate400,
+                            tint = AppColors.slate400,
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -620,7 +587,7 @@ fun HistoryScreen(
                     Modifier
                         .fillMaxWidth()
                         .height(1.dp)
-                        .background(HistSlate100),
+                        .background(AppColors.slate100),
                 )
                 Spacer(Modifier.height(18.dp))
 
@@ -629,22 +596,22 @@ fun HistoryScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(160.dp)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(HistSlate50),
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(AppColors.slate50),
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(
                             Icons.Outlined.FaceRetouchingNatural,
                             contentDescription = null,
-                            tint = HistSlate300,
+                            tint = AppColors.slate300,
                             modifier = Modifier.size(30.dp),
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
                             "Foto tidak tersedia",
                             fontSize = 11.sp,
-                            color = HistSlate400,
+                            color = AppColors.slate400,
                         )
                     }
                 }
@@ -654,7 +621,7 @@ fun HistoryScreen(
                     Text(
                         "Tidak ada catatan pada tanggal ini.",
                         fontSize = 12.sp,
-                        color = HistSlate500,
+                        color = AppColors.slate500,
                     )
                 } else {
                     dayRecords.forEachIndexed { index, record ->
@@ -668,7 +635,7 @@ fun HistoryScreen(
                             fontSize = 9.sp,
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = 0.6.sp,
-                            color = HistSlate400,
+                            color = AppColors.slate400,
                         )
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -676,7 +643,7 @@ fun HistoryScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(14.dp))
-                                    .background(HistSlate50)
+                                    .background(AppColors.slate50)
                                     .padding(12.dp),
                             ) {
                                 Text(
@@ -684,7 +651,7 @@ fun HistoryScreen(
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.Bold,
                                     letterSpacing = 0.5.sp,
-                                    color = HistSlate400,
+                                    color = AppColors.slate400,
                                 )
                                 Spacer(Modifier.height(6.dp))
                                 HistStatusBadge(record.status)
@@ -736,11 +703,11 @@ private fun histStatusKey(status: String): String = when (status) {
 }
 
 private fun histStatusColor(status: String): Color = when (histStatusKey(status)) {
-    "hadir" -> HistEmerald
-    "telat" -> HistAmber
-    "izin" -> HistSky
-    "sakit" -> HistViolet
-    else -> HistRose
+    "hadir" -> AppColors.emerald
+    "telat" -> AppColors.amber
+    "izin" -> AppColors.sky
+    "sakit" -> AppColors.violet
+    else -> AppColors.rose
 }
 
 /** Kalender _KartuKalender: header hari + sel tanggal berwarna status. */
@@ -769,7 +736,7 @@ private fun HistCalendar(
                         fontSize = 9.sp,
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 0.4.sp,
-                        color = HistSlate400,
+                        color = AppColors.slate400,
                     )
                 }
             }
@@ -805,8 +772,8 @@ private fun HistCalendar(
                                                 Modifier.shadow(
                                                     elevation = 2.dp,
                                                     shape = RoundedCornerShape(12.dp),
-                                                    ambientColor = Color(0x140B2E59),
-                                                    spotColor = Color(0x140B2E59),
+                                                    ambientColor = Color(0x1406254A),
+                                                    spotColor = Color(0x1406254A),
                                                 )
                                             } else {
                                                 Modifier
@@ -817,7 +784,7 @@ private fun HistCalendar(
                                             if (aktif) {
                                                 histStatusColor(status!!)
                                             } else {
-                                                HistSlate50
+                                                AppColors.slate50
                                             },
                                         )
                                         .then(
@@ -827,7 +794,7 @@ private fun HistCalendar(
                                                     if (aktif) {
                                                         Color.White
                                                     } else {
-                                                        HistBrand500
+                                                        AppColors.brand500
                                                     },
                                                     RoundedCornerShape(12.dp),
                                                 )
@@ -850,7 +817,7 @@ private fun HistCalendar(
                                             color = if (aktif) {
                                                 Color.White
                                             } else {
-                                                HistSlate500
+                                                AppColors.slate500
                                             },
                                         )
                                         if (hariIni) {
@@ -863,7 +830,7 @@ private fun HistCalendar(
                                                         if (aktif) {
                                                             Color.White
                                                         } else {
-                                                            HistBrand500
+                                                            AppColors.brand500
                                                         },
                                                     ),
                                             )
@@ -900,12 +867,12 @@ private fun HistLegend(color: Color, label: String, ring: Boolean = false) {
             label,
             fontSize = 9.sp,
             fontWeight = FontWeight.Medium,
-            color = HistSlate500,
+            color = AppColors.slate500,
         )
     }
 }
 
-/** Item daftar _ItemAbsensi: kotak tanggal 44 + hari + jam + badge. */
+/** Item daftar _ItemAbsensi: kartu per hari — nama hari + badge + sub jam. */
 @Composable
 private fun HistDayItem(
     date: String,
@@ -930,67 +897,69 @@ private fun HistDayItem(
         }
     }
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .border(1.dp, HistSlate100, RoundedCornerShape(16.dp))
-            .clickable { onClick() }
-            .padding(11.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    AppCard(
+        padding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        onClick = onClick,
     ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(HistSlate50),
-            contentAlignment = Alignment.Center,
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(AppColors.brand50),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        parsed?.dayOfMonth?.toString() ?: "-",
+                        fontSize = 15.sp,
+                        lineHeight = 15.sp,
+                        fontWeight = FontWeight.W800,
+                        color = AppColors.slate900,
+                    )
+                    Text(
+                        parsed?.month
+                            ?.getDisplayName(
+                                JavaTextStyle.SHORT,
+                                Locale.forLanguageTag("id-ID"),
+                            )
+                            ?.uppercase()
+                            ?: "",
+                        fontSize = 8.sp,
+                        fontWeight = FontWeight.W600,
+                        color = AppColors.brand600,
+                    )
+                }
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    parsed?.dayOfMonth?.toString() ?: "-",
+                    parsed?.dayOfWeek?.getDisplayName(
+                        JavaTextStyle.FULL,
+                        Locale.forLanguageTag("id-ID"),
+                    ) ?: formatDateLongId(date),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     fontSize = 14.sp,
-                    lineHeight = 14.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = HistSlate800,
+                    fontWeight = FontWeight.W700,
+                    color = AppColors.slate900,
                 )
+                Spacer(Modifier.height(3.dp))
                 Text(
-                    parsed?.month
-                        ?.getDisplayName(
-                            JavaTextStyle.SHORT,
-                            Locale.forLanguageTag("id-ID"),
-                        )
-                        ?.uppercase()
-                        ?: "",
-                    fontSize = 8.sp,
-                    color = HistSlate400,
+                    detail,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    color = AppColors.slate500,
                 )
             }
+            Spacer(Modifier.width(10.dp))
+            HistStatusBadge(status)
         }
-        Spacer(Modifier.width(10.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                parsed?.dayOfWeek?.getDisplayName(
-                    JavaTextStyle.FULL,
-                    Locale.forLanguageTag("id-ID"),
-                ) ?: formatDateLongId(date),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = HistSlate800,
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                detail,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                fontSize = 10.sp,
-                color = HistSlate400,
-            )
-        }
-        Spacer(Modifier.width(8.dp))
-        HistStatusBadge(status)
     }
 }
 
@@ -1009,25 +978,25 @@ private fun HistStatusFilter(selected: String, onSelect: (String) -> Unit) {
     Box {
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .background(Color.White)
-                .border(1.dp, HistSlate200, RoundedCornerShape(10.dp))
+                .border(1.dp, AppColors.line, RoundedCornerShape(12.dp))
                 .clickable { expanded = true }
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 options.firstOrNull { it.first == selected }?.second
                     ?: "Semua status",
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                color = HistSlate600,
+                fontSize = 12.5.sp,
+                fontWeight = FontWeight.W600,
+                color = AppColors.slate600,
             )
             Spacer(Modifier.width(4.dp))
             Icon(
                 Icons.Rounded.ExpandMore,
                 contentDescription = null,
-                tint = HistSlate400,
+                tint = AppColors.slate400,
                 modifier = Modifier.size(16.dp),
             )
         }
@@ -1069,20 +1038,20 @@ private fun HistBadge(label: String, foreground: Color, background: Color) {
 private fun HistStatusBadge(status: String) {
     val (label, color, background, border) = when (histStatusKey(status)) {
         "hadir" -> HistBadgeColors(
-            statusLabel(status), HistEmerald, HistEmerald50, Color(0xFFA7F3D0),
+            statusLabel(status), AppColors.emerald, AppColors.emerald50, Color(0xFFA7F3D0),
         )
         "telat" -> HistBadgeColors(
             if (status == "perlu_verifikasi") statusLabel(status) else "Telat",
-            HistAmber, HistAmber50, Color(0xFFFDE68A),
+            AppColors.amber, AppColors.amber50, Color(0xFFFDE68A),
         )
         "izin" -> HistBadgeColors(
-            "Izin", HistSky, HistSky50, Color(0xFFBAE6FD),
+            "Izin", AppColors.sky, AppColors.sky50, Color(0xFFBAE6FD),
         )
         "sakit" -> HistBadgeColors(
-            "Sakit", HistViolet, HistViolet50, Color(0xFFDDD6FE),
+            "Sakit", AppColors.violet, AppColors.violet50, Color(0xFFDDD6FE),
         )
         else -> HistBadgeColors(
-            "Alpha", HistRose, HistRose50, Color(0xFFFECDD3),
+            "Alpha", AppColors.rose, AppColors.rose50, Color(0xFFFECDD3),
         )
     }
     Row(
@@ -1117,29 +1086,18 @@ private data class HistBadgeColors(
     val border: Color,
 )
 
-/** AppCard referensi: putih radius 18 border slate200 tipis. */
+/** Kartu putih radius 16 + garis `#E3E8EF` tanpa bayangan (token desain). */
 @Composable
 private fun HistCard(
     horizontalPadding: Int = 20,
     verticalPadding: Int = 20,
     content: @Composable () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .shadow(
-                elevation = 5.dp,
-                shape = RoundedCornerShape(18.dp),
-                ambientColor = Color(0x0F0B2E59),
-                spotColor = Color(0x0F0B2E59),
-            )
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color.White)
-            .border(1.dp, HistSlate200.copy(alpha = 0.8f), RoundedCornerShape(18.dp))
-            .padding(
-                horizontal = horizontalPadding.dp,
-                vertical = verticalPadding.dp,
-            ),
+    AppCard(
+        padding = PaddingValues(
+            horizontal = horizontalPadding.dp,
+            vertical = verticalPadding.dp,
+        ),
     ) {
         content()
     }
@@ -1152,24 +1110,23 @@ private fun HistSectionTitle(
     action: (@Composable () -> Unit)? = null,
 ) {
     Row(
-        modifier = Modifier.padding(bottom = 16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 16.dp),
         verticalAlignment = Alignment.Bottom,
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 title,
-                fontSize = 16.sp,
-                letterSpacing = (-0.2).sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = HistSlate900,
+                style = MaterialTheme.typography.titleLarge,
             )
             if (description != null) {
                 Spacer(Modifier.height(2.dp))
                 Text(
                     description,
-                    fontSize = 11.5.sp,
-                    lineHeight = 17.sp,
-                    color = HistSlate500,
+                    fontSize = 12.5.sp,
+                    lineHeight = 18.sp,
+                    color = AppColors.slate500,
                 )
             }
         }
@@ -1198,13 +1155,13 @@ private fun HistEmptyState(
             modifier = Modifier
                 .size(50.dp)
                 .clip(RoundedCornerShape(14.dp))
-                .background(HistBrand50),
+                .background(AppColors.brand50),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 icon,
                 contentDescription = null,
-                tint = HistBrand700,
+                tint = AppColors.brand700,
                 modifier = Modifier.size(25.dp),
             )
         }
@@ -1213,7 +1170,7 @@ private fun HistEmptyState(
             title,
             fontSize = 13.sp,
             fontWeight = FontWeight.ExtraBold,
-            color = HistSlate800,
+            color = AppColors.slate800,
             textAlign = TextAlign.Center,
         )
         if (description != null) {
@@ -1222,7 +1179,7 @@ private fun HistEmptyState(
                 description,
                 fontSize = 12.sp,
                 lineHeight = 18.sp,
-                color = HistSlate500,
+                color = AppColors.slate500,
                 textAlign = TextAlign.Center,
             )
         }
@@ -1240,10 +1197,10 @@ private fun HistInfoNote(text: String) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(HistBrand50)
+            .background(AppColors.brand50)
             .border(
                 1.dp,
-                HistBrand700.copy(alpha = 0.14f),
+                AppColors.brand700.copy(alpha = 0.14f),
                 RoundedCornerShape(16.dp),
             )
             .padding(14.dp),
@@ -1251,7 +1208,7 @@ private fun HistInfoNote(text: String) {
         Icon(
             Icons.Outlined.Description,
             contentDescription = null,
-            tint = HistBrand700,
+            tint = AppColors.brand700,
             modifier = Modifier.size(18.dp),
         )
         Spacer(Modifier.width(10.dp))
@@ -1260,7 +1217,7 @@ private fun HistInfoNote(text: String) {
             fontSize = 12.sp,
             lineHeight = 19.sp,
             fontWeight = FontWeight.Medium,
-            color = HistBrand700,
+            color = AppColors.brand700,
             modifier = Modifier.weight(1f),
         )
     }
@@ -1277,7 +1234,7 @@ private fun HistFieldValue(
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
-            .background(HistSlate50)
+            .background(AppColors.slate50)
             .padding(12.dp),
     ) {
         Text(
@@ -1285,14 +1242,14 @@ private fun HistFieldValue(
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.4.sp,
-            color = HistSlate400,
+            color = AppColors.slate400,
         )
         Spacer(Modifier.height(4.dp))
         Text(
             value,
             fontSize = valueSize.sp,
             fontWeight = FontWeight.ExtraBold,
-            color = HistSlate900,
+            color = AppColors.slate900,
         )
     }
 }
@@ -1305,6 +1262,6 @@ private fun HistSkeleton(heightDp: Int) {
             .fillMaxWidth()
             .height(heightDp.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(HistSlate100),
+            .background(AppColors.slate100),
     )
 }
