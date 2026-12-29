@@ -49,25 +49,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/**
- * Alias warna lama, dipertahankan agar layar yang belum beralih ke
- * [AppColors] tetap terkompilasi; nilainya sudah dipetakan ke palet
- * referensi Flutter terdekat.
- */
-object BrandColors {
-    val Navy = AppColors.brand900
-    val NavyDark = AppColors.brand950
-    val Blue = AppColors.brand600
-    val BlueSoft = AppColors.brand50
-    val Green = AppColors.leaf500
-    val GreenSoft = AppColors.leaf50
-    val Background = AppColors.background
-    val Ink = AppColors.slate800
-    val Muted = AppColors.slate500
-    val AmberSoft = AppColors.amber50
-    val AmberInk = AppColors.amberDark
-}
-
 /** Tipografi Plus Jakarta Sans sesuai desain (400/600/700/800). */
 private val AppTypography = Typography(
     // Slot di luar desain diisi sekeluarga agar tidak jatuh ke

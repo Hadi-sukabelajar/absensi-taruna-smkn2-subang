@@ -772,8 +772,8 @@ private fun HistCalendar(
                                                 Modifier.shadow(
                                                     elevation = 2.dp,
                                                     shape = RoundedCornerShape(12.dp),
-                                                    ambientColor = Color(0x1406254A),
-                                                    spotColor = Color(0x1406254A),
+                                                    ambientColor = AppColors.shadow,
+                                                    spotColor = AppColors.shadow,
                                                 )
                                             } else {
                                                 Modifier
@@ -1038,20 +1038,21 @@ private fun HistBadge(label: String, foreground: Color, background: Color) {
 private fun HistStatusBadge(status: String) {
     val (label, color, background, border) = when (histStatusKey(status)) {
         "hadir" -> HistBadgeColors(
-            statusLabel(status), AppColors.emerald, AppColors.emerald50, Color(0xFFA7F3D0),
+            statusLabel(status), AppColors.emerald, AppColors.emerald50,
+            AppColors.emerald200,
         )
         "telat" -> HistBadgeColors(
             if (status == "perlu_verifikasi") statusLabel(status) else "Telat",
-            AppColors.amber, AppColors.amber50, Color(0xFFFDE68A),
+            AppColors.amber, AppColors.amber50, AppColors.amber200,
         )
         "izin" -> HistBadgeColors(
-            "Izin", AppColors.sky, AppColors.sky50, Color(0xFFBAE6FD),
+            "Izin", AppColors.sky, AppColors.sky50, AppColors.sky200,
         )
         "sakit" -> HistBadgeColors(
-            "Sakit", AppColors.violet, AppColors.violet50, Color(0xFFDDD6FE),
+            "Sakit", AppColors.violet, AppColors.violet50, AppColors.violet200,
         )
         else -> HistBadgeColors(
-            "Alpha", AppColors.rose, AppColors.rose50, Color(0xFFFECDD3),
+            "Alpha", AppColors.rose, AppColors.rose50, AppColors.rose200,
         )
     }
     Row(

@@ -146,6 +146,13 @@ object AppColors {
     val roseDark = Color(0xFF8F1E18)
     val rose50 = Color(0xFFFBEAE9)
 
+    /** Border pill status (hadir/terlambat/izin/sakit/alfa), pasangan 200 dari warna status. */
+    val emerald200 = Color(0xFFA7F3D0)
+    val amber200 = Color(0xFFFDE68A)
+    val sky200 = Color(0xFFBAE6FD)
+    val violet200 = Color(0xFFDDD6FE)
+    val rose200 = Color(0xFFFECDD3)
+
     val background = Color(0xFFF5F7FA)
     val surface = Color.White
 
@@ -160,6 +167,9 @@ object AppColors {
 
     /** Latar area kamera selfie sesuai desain (`#25364A`). */
     val cameraPlaceholder = Color(0xFF25364A)
+
+    /** Bayangan kartu aktif di riwayat: tinta 8% (`#1406254A`). */
+    val shadow = Color(0x1406254A)
 }
 
 /**

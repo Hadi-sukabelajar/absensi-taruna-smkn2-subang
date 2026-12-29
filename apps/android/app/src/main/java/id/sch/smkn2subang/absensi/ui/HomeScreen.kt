@@ -812,23 +812,23 @@ private fun HomeStatusBadge(status: String) {
     val (label, color, background, border) = when (status) {
         "tepat_waktu", "hadir", "pulang" -> HomeBadgeColors(
             statusLabel(status), AppColors.emerald, AppColors.emerald50,
-            AppColors.leaf200,
+            AppColors.emerald200,
         )
         "terlambat" -> HomeBadgeColors(
-            "Telat", AppColors.amber, AppColors.amber50, Color(0xFFE6D3A8),
+            "Telat", AppColors.amber, AppColors.amber50, AppColors.amber200,
         )
         "izin" -> HomeBadgeColors(
-            "Izin", AppColors.sky, AppColors.sky50, AppColors.brand200,
+            "Izin", AppColors.sky, AppColors.sky50, AppColors.sky200,
         )
         "sakit" -> HomeBadgeColors(
-            "Sakit", AppColors.violet, AppColors.violet50, Color(0xFFCFC0F5),
+            "Sakit", AppColors.violet, AppColors.violet50, AppColors.violet200,
         )
         "alfa" -> HomeBadgeColors(
-            "Alpha", AppColors.rose, AppColors.rose50, Color(0xFFEFC5C2),
+            "Alpha", AppColors.rose, AppColors.rose50, AppColors.rose200,
         )
         "perlu_verifikasi" -> HomeBadgeColors(
             statusLabel(status), AppColors.amber, AppColors.amber50,
-            Color(0xFFE6D3A8),
+            AppColors.amber200,
         )
         else -> HomeBadgeColors(
             statusLabel(status), AppColors.slate500, AppColors.slate100,
